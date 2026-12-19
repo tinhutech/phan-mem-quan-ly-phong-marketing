@@ -15,6 +15,27 @@ có phân quyền theo vai trò, luồng duyệt rõ ràng, thông báo và nh�
 Đây là chương trình phục vụ mục đích học tập. Toàn bộ tên người, tên dự án và số
 liệu trong dữ liệu mẫu đều là dữ liệu minh họa, không phải dữ liệu thật.
 
+## Tài khoản demo
+
+Sau khi cài đặt và chạy chương trình theo hướng dẫn bên dưới, đăng nhập tại
+`http://localhost:3000` bằng một trong bảy tài khoản demo sau. Mật khẩu chung
+cho cả bảy tài khoản là `Marketing@2026`.
+
+| Vai trò | Thư điện tử đăng nhập | Mật khẩu |
+|---|---|---|
+| Trưởng phòng | truongphong@phongmarketing.local | Marketing@2026 |
+| Digital marketing | digital@phongmarketing.local | Marketing@2026 |
+| Content marketing | noidung@phongmarketing.local | Marketing@2026 |
+| Thiết kế | thietke@phongmarketing.local | Marketing@2026 |
+| Dựng phim | dungphim@phongmarketing.local | Marketing@2026 |
+| Marketing tổng hợp | tonghop@phongmarketing.local | Marketing@2026 |
+| Tổ chức sự kiện | sukien@phongmarketing.local | Marketing@2026 |
+
+Tài khoản trưởng phòng xem và duyệt được toàn bộ, phù hợp để demo nhanh. Đăng
+nhập bằng các vai trò còn lại để thấy phân quyền khác nhau. Đây là tài khoản
+mẫu cho mục đích học tập, chỉ dùng trên máy cá nhân, không dùng mật khẩu này
+cho bất kỳ hệ thống thật nào.
+
 ## Chức năng chính
 
 ### Dự án và ngân sách
@@ -254,22 +275,10 @@ pnpm start
 
 Rồi mở http://localhost:3000 như trên. Lệnh giống nhau trên Windows, macOS và Linux.
 
-## Tài khoản mẫu
+## Tài khoản demo
 
-Bảy tài khoản ứng với 7 vai trò, mật khẩu chung: `Marketing@2026`
-
-| Vai trò | Thư điện tử đăng nhập |
-|---|---|
-| Trưởng phòng | truongphong@phongmarketing.local |
-| Digital marketing | digital@phongmarketing.local |
-| Content marketing | noidung@phongmarketing.local |
-| Thiết kế | thietke@phongmarketing.local |
-| Dựng phim | dungphim@phongmarketing.local |
-| Marketing tổng hợp | tonghop@phongmarketing.local |
-| Tổ chức sự kiện | sukien@phongmarketing.local |
-
-Đây là tài khoản và dữ liệu mẫu minh họa cho mục đích học tập, chỉ dùng trên máy
-cá nhân. Không dùng mật khẩu mẫu này cho bất kỳ hệ thống thật nào.
+Xem bảng bảy tài khoản demo và mật khẩu chung `Marketing@2026` ở mục
+[Tài khoản demo](#tài-khoản-demo) đầu tài liệu này.
 
 ## Lệnh thường dùng
 
