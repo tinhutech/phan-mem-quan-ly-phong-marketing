@@ -1,18 +1,118 @@
 # Phần mềm quản lý phòng Marketing
 
-Đồ án cơ sở — Nguyễn Trọng Tín (MSSV 2410060337, lớp 24TXTHH1), giảng viên hướng dẫn
-ThS. Trần Ngọc Kiến Phúc.
+Ứng dụng web nội bộ giúp một phòng marketing quản lý tập trung dự án, ngân sách,
+công việc, lịch nội dung, chiến dịch quảng cáo, sự kiện, đối tác, tờ trình và báo
+cáo kỳ, thay cho việc theo dõi rời rạc bằng bảng tính, tin nhắn và tệp đính kèm.
 
-Ứng dụng web nội bộ cho phòng marketing của chủ đầu tư bất động sản: quản lý dự án,
-ngân sách theo nhóm, công việc, lịch nội dung có soát quy định và duyệt, chiến dịch
-quảng cáo với số liệu theo ngày, sự kiện, đối tác, tờ trình, moodboard (bảng cảm hứng),
-báo cáo kỳ xuất Excel, thông báo và nhật ký hoạt động. Bảy vai trò: trưởng phòng,
-Digital marketing, Content marketing, thiết kế, dựng phim, marketing tổng hợp,
-tổ chức sự kiện.
+Bài toán đặt ra: phòng marketing thường cùng lúc phụ trách nhiều dự án, mỗi dự án
+có ngân sách riêng theo nhóm chi, nhiều đầu việc giao cho các vai trò khác nhau
+(Digital, Content, thiết kế, dựng phim…), bài đăng phải soát quy định và được
+duyệt trước khi đăng, số liệu quảng cáo cập nhật theo ngày, còn tờ trình và báo
+cáo kỳ cần tổng hợp nhanh, đúng số. Phần mềm gom các luồng này vào một hệ thống
+có phân quyền theo vai trò, luồng duyệt rõ ràng, thông báo và nhật ký hoạt động
+để truy vết.
+
+Đây là chương trình phục vụ mục đích học tập. Toàn bộ tên người, tên dự án và số
+liệu trong dữ liệu mẫu đều là dữ liệu minh họa, không phải dữ liệu thật.
+
+## Chức năng chính
+
+### Dự án và ngân sách
+
+- Danh sách và chi tiết dự án theo giai đoạn (chuẩn bị, mở bán, bàn giao, vận hành),
+  trạng thái kế hoạch (đang soạn, chờ duyệt, đã duyệt).
+- Ngân sách theo 5 nhóm chi: quảng cáo số, thương hiệu, sản xuất ảnh và phim,
+  sự kiện, truyền thông báo chí.
+- Ghi chi phí thực tế theo nhóm, so sánh kế hoạch – thực tế, cảnh báo khi chi
+  vượt mức đã duyệt.
+- Bộ công cụ bán hàng của dự án: danh mục hạng mục, tích chọn trạng thái sẵn sàng.
+
+### Công việc và duyệt việc
+
+- Bảng công việc theo trạng thái: mới giao, đang làm, chờ duyệt, hoàn thành;
+  lọc theo dự án, người phụ trách, mức ưu tiên và hạn.
+- Giao việc, nhận việc, chuyển trạng thái theo luồng, bình luận trao đổi ngay
+  trong chi tiết việc.
+- Trưởng phòng duyệt việc; việc chưa đạt được trả lại kèm lý do.
+- Gói việc mẫu: áp một bộ đầu việc có sẵn vào dự án để khỏi tạo tay từng việc.
+
+### Lịch nội dung và soát quy định
+
+- Lịch bài đăng theo kênh và ngày đăng dự kiến, trạng thái từ ý tưởng, đang làm,
+  chờ duyệt đến đã đăng.
+- Danh sách soát quy định 5 mục cho từng bài; chưa soát đủ thì chưa gửi duyệt được.
+- Trưởng phòng duyệt bài; nhân bản bài cho kênh khác; tạo yêu cầu thiết kế hoặc
+  dựng phim trực tiếp từ một bài đăng.
+
+### Chiến dịch và số liệu CSV
+
+- Quản lý chiến dịch quảng cáo theo dự án, trạng thái đang chạy, tạm dừng, đã kết thúc.
+- Nhập số liệu theo ngày (chi tiêu, lượt hiển thị, lượt nhấp, khách tiềm năng…)
+  bằng tay hoặc nhập hàng loạt từ tệp CSV.
+- Tự tính các chỉ số tổng hợp như CPC, CTR, CPL và so sánh với ngân sách dự án.
+
+### Sự kiện
+
+- Kế hoạch sự kiện gắn với dự án, danh sách hạng mục chuẩn bị có tích hoàn thành,
+  chi phí sự kiện và trạng thái tổ chức.
+
+### Đối tác
+
+- Danh bạ đối tác, đơn vị cung cấp; gán đối tác vào từng dự án, theo dõi trạng
+  thái hợp tác.
+
+### Tờ trình
+
+- Soạn tờ trình, gửi trưởng phòng, trình lên cấp trên, ghi kết quả duyệt hoặc
+  không duyệt kèm lý do.
+- Sinh số hiệu tờ trình tự động, có trang in tờ trình theo mẫu.
+
+### Moodboard (bảng cảm hứng)
+
+- Tạo bảng cảm hứng cho dự án hoặc chiến dịch, thêm ảnh tải lên, liên kết tham
+  khảo và ghi chú màu sắc, phong cách; lưu trữ bảng đã dùng xong.
+
+### Báo cáo kỳ và xuất Excel
+
+- Báo cáo tổng hợp theo kỳ: tiến độ việc, bài đăng, chi tiêu chiến dịch và ngân
+  sách dự án.
+- Xuất báo cáo ra tệp Excel để gửi hoặc lưu trữ.
+
+### Thông báo, nhật ký và tìm kiếm
+
+- Chuông thông báo khi được giao việc, bài chờ duyệt, tờ trình có kết quả…;
+  đánh dấu đã đọc từng mục hoặc tất cả.
+- Nhật ký hoạt động ghi lại các thao tác quan trọng, chỉ trưởng phòng xem được.
+- Tìm kiếm nhanh toàn hệ thống bằng phím tắt Ctrl K (dự án, việc, bài, chiến
+  dịch, đối tác…).
+
+Ngoài ra còn có quản trị người dùng (tạo tài khoản, đổi vai trò, khóa hoặc mở
+khóa, đặt lại mật khẩu tạm) và đổi mật khẩu cá nhân.
+
+## Vai trò và phân quyền
+
+Hệ thống có 7 vai trò. Quyền được kiểm tra ở phía máy chủ cho mọi thao tác ghi,
+không chỉ ẩn nút trên giao diện. Bảng dưới đây tóm tắt ma trận quyền:
+
+| Quyền | Trưởng phòng | Digital | Content | Thiết kế | Dựng phim | Tổng hợp | Sự kiện |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Quản trị người dùng, xem nhật ký | ✓ | | | | | | |
+| Tạo dự án, sửa ngân sách | ✓ | | | | | ✓ | |
+| Ghi chi phí sự kiện | ✓ | | | | | ✓ | ✓ |
+| Quản lý bộ công cụ dự án | ✓ | | | | | ✓ | |
+| Tạo việc, xem báo cáo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Duyệt việc, duyệt bài | ✓ | | | | | | |
+| Tạo việc từ gói việc mẫu | ✓ | | | | | ✓ | |
+| Sửa gói việc mẫu | ✓ | | | | | | |
+| Tạo chiến dịch | ✓ | ✓ | | | | | |
+| Nhập số liệu chiến dịch | ✓ | ✓ | | | | ✓ | |
+| Quản lý sự kiện | ✓ | | | | | | ✓ |
+| Quản lý đối tác | ✓ | ✓ | ✓ | | | ✓ | ✓ |
+| Ghi kết quả tờ trình | ✓ | | | | | | |
 
 ## Ảnh chụp màn hình
 
-Ảnh chụp thật từ chương trình chạy tại máy với dữ liệu mẫu minh họa.
+Các ảnh dưới đây là ảnh chụp thật từ chương trình đang chạy với dữ liệu mẫu minh họa.
 
 ### Tổng quan của trưởng phòng
 
@@ -46,77 +146,35 @@ tổ chức sự kiện.
 
 ![Báo cáo kỳ](screenshots/13-bao-cao-ky.svg)
 
-## Hai phần của chương trình (đọc kỹ trước khi chạy)
+## Kiến trúc và kỹ thuật
 
-1. **Bản chạy minh họa trên máy cá nhân** — phần chạy được ngay, dùng để trình bày
-   và bảo vệ đồ án. Next.js (App Router, TypeScript) + Tailwind CSS, dữ liệu lưu
-   trong một tệp SQLite (`data/phong-marketing.db`, qua thư viện better-sqlite3),
-   đăng nhập bằng thư điện tử và mật khẩu tự cài (băm mật khẩu bằng scrypt của Node,
-   phiên đăng nhập lưu trong cookie httpOnly), phân quyền chặn ở phía máy chủ theo
-   ma trận quyền của đặc tả. **Không cần Docker, không cần Supabase.**
-2. **Đường triển khai Supabase/Postgres** — thư mục `supabase/` chứa migration SQL
-   (kiểu liệt kê, bảng, chính sách bảo mật theo hàng RLS, trigger chuyển trạng thái,
-   hàm nghiệp vụ, view báo cáo) và `supabase/seed.sql` (danh mục và 4 gói việc mẫu)
-   theo đúng đặc tả. Phần này viết để khi có Docker và Supabase CLI thì chạy
-   `supabase start` rồi `supabase db reset`. **Bản minh họa hiện tại chưa chạy trên
-   Supabase local**; mã giao diện đang đọc/ghi SQLite. Khi chuyển sang Supabase cần
-   thay lớp truy cập dữ liệu trong `src/lib/db.ts` bằng máy khách Supabase, giữ nguyên
-   giao diện và các hàm thuần trong `src/lib/domain.ts`.
+Chương trình gồm hai phần, cần phân biệt rõ trước khi chạy:
 
-## Yêu cầu máy
+1. **Bản minh họa chạy ngay trên máy cá nhân** — phần chạy được để xem, dùng thử
+   và trình bày. Không cần Docker, không cần dịch vụ đám mây.
+2. **Đường triển khai Supabase/Postgres** — bộ migration SQL trong thư mục
+   `supabase/` viết sẵn cho triển khai thật nhiều người dùng (xem mục
+   [Phần Supabase](#phần-supabase-khi-có-docker)).
 
-- Node.js 20 trở lên (đã kiểm thử trên Node 24).
-- pnpm 10 (cài bằng `npm install -g pnpm` nếu máy chưa có).
-- Không cần Docker cho bản minh họa.
+Kỹ thuật chính của bản minh họa:
 
-## Chạy lần đầu trên Windows
+- **Next.js 15** (App Router) với **TypeScript**, giao diện **Tailwind CSS 4**,
+  React 19. Các trang dùng đường dẫn tiếng Việt (`/du-an`, `/viec`, `/noi-dung`…).
+- **SQLite** qua thư viện better-sqlite3, dữ liệu lưu trong một tệp
+  `data/phong-marketing.db` tự tạo ở lần chạy đầu kèm dữ liệu mẫu.
+- **Phân quyền phía máy chủ**: mọi thao tác ghi đi qua server action và kiểm tra
+  vai trò theo ma trận quyền trước khi ghi dữ liệu.
+- **Mật khẩu** băm bằng thuật toán scrypt của Node.js; **phiên đăng nhập** lưu
+  trong cookie `httpOnly`, không để mã JavaScript phía trình duyệt đọc được.
+- Hàm nghiệp vụ thuần (tiền tệ, ngày tháng, chỉ số chiến dịch, đọc CSV, ma trận
+  quyền, luồng trạng thái) tách riêng trong `src/lib/domain.ts` để kiểm thử độc lập.
+- Xuất Excel bằng thư viện ExcelJS; kiểm thử đơn vị bằng Vitest.
 
-Mở PowerShell tại thư mục chương trình rồi chạy:
-
-```powershell
-pnpm install
-pnpm dev
-```
-
-Sau đó mở trình duyệt vào http://localhost:3000. Lần chạy đầu tiên chương trình tự
-tạo cơ sở dữ liệu và dữ liệu mẫu (3 dự án mẫu, 12 công việc, 5 bài đăng, 2 chiến dịch
-với 14 ngày số liệu, 1 sự kiện, 2 tờ trình, 1 bảng cảm hứng…; ngày tháng tính tương
-đối theo ngày chạy nên luôn có việc quá hạn, sắp đến hạn và sự kiện sắp tới).
-
-Chạy bản chính thức (nhanh hơn, dùng khi bảo vệ):
-
-```powershell
-pnpm build
-pnpm start
-```
-
-## Tài khoản mẫu (7 vai trò)
-
-Mật khẩu chung: `Marketing@2026`
-
-| Vai trò | Thư điện tử đăng nhập |
-|---|---|
-| Trưởng phòng | truongphong@phongmarketing.local |
-| Digital marketing | digital@phongmarketing.local |
-| Content marketing | noidung@phongmarketing.local |
-| Thiết kế | thietke@phongmarketing.local |
-| Dựng phim | dungphim@phongmarketing.local |
-| Marketing tổng hợp | tonghop@phongmarketing.local |
-| Tổ chức sự kiện | sukien@phongmarketing.local |
-
-Tên người và tên dự án trong dữ liệu mẫu là tên minh họa, không phải dữ liệu thật.
-
-## Lệnh thường dùng
-
-| Lệnh | Việc |
-|---|---|
-| `pnpm dev` | Chạy bản phát triển ở http://localhost:3000 |
-| `pnpm build` rồi `pnpm start` | Chạy bản chính thức |
-| `pnpm test` | Chạy bộ kiểm thử đơn vị (Vitest) |
-| `pnpm lint` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
-| `pnpm reset` | Xóa dữ liệu local; lần chạy sau tự tạo lại dữ liệu mẫu (dừng chương trình trước khi chạy) |
-| `pnpm screenshots` | Chụp lại ảnh màn hình vào thư mục `screenshots/` (chương trình phải đang chạy) |
-| `node scripts/kiem-thu-thu-cong.mjs` | Kiểm thử thủ công bằng trình duyệt thật (đăng nhập sai, chặn quyền, xuất Excel…) |
+Đường triển khai thật dùng **Supabase** (Postgres, Auth, Storage) với chính sách
+bảo mật theo hàng (RLS) cho từng bảng theo đúng ma trận quyền, trigger giữ luồng
+trạng thái và hàm nghiệp vụ trong cơ sở dữ liệu. Khi chuyển sang Supabase, lớp
+truy cập dữ liệu trong `src/lib/db.ts` được thay bằng máy khách Supabase, giao
+diện và các hàm thuần giữ nguyên.
 
 ## Cấu trúc thư mục
 
@@ -128,51 +186,162 @@ src/
     to-trinh/ moodboard/ bao-cao/ thong-bao/
     quan-tri/           nguoi-dung, goi-viec, nhat-ky
     api/                tim-kiem, bao-cao/excel, tai-len (ảnh tải lên)
-  components/           Thanh bên, ô tìm kiếm Ctrl K, thành phần giao diện chung
+  components/           Thanh bên, ô tìm kiếm Ctrl K, thành phần giao diện chung,
+                        nhập CSV chiến dịch
   lib/
-    domain.ts           Hàm thuần: tiền, ngày, chỉ số, CSV, ma trận quyền, luồng trạng thái
+    domain.ts           Hàm thuần: tiền, ngày, chỉ số, CSV, ma trận quyền,
+                        luồng trạng thái
     db.ts               SQLite: tạo bảng, dữ liệu mẫu, truy vấn phụ trợ
-    auth.ts             Phiên đăng nhập bằng cookie httpOnly
+    auth.ts             Phiên đăng nhập bằng cookie httpOnly, băm mật khẩu scrypt
     actions.ts          Mọi thao tác ghi, kiểm tra quyền ở phía máy chủ
+    queries.ts          Truy vấn đọc cho các trang
     report.ts           Số liệu báo cáo kỳ dùng chung cho trang và tệp Excel
 tests/domain.test.ts    Kiểm thử đơn vị cho src/lib/domain.ts
-scripts/                Đặt lại dữ liệu, chụp màn hình, kiểm thử thủ công
+scripts/                Đặt lại dữ liệu, chụp màn hình, kiểm thử trình duyệt
 screenshots/            Ảnh chụp màn hình thật của chương trình
+public/mau/             Ảnh minh họa mẫu cho moodboard
 supabase/
   migrations/           SQL Postgres: bảng, RLS, trigger, hàm, view
-  seed.sql              Danh mục và 4 gói việc mẫu
+  seed.sql              Danh mục và gói việc mẫu
 data/                   Cơ sở dữ liệu SQLite và ảnh tải lên (tự tạo khi chạy)
 ```
 
+## Yêu cầu cài đặt
+
+- **Node.js 20 trở lên** (đã kiểm thử trên Node 24). Tải tại https://nodejs.org
+- **pnpm 10**. Nếu máy chưa có, cài bằng `npm install -g pnpm`, hoặc bật
+  Corepack đi kèm Node: `corepack enable`.
+- Hệ điều hành: Windows, macOS hoặc Linux đều chạy được.
+- **Không cần Docker** cho bản minh họa. Docker chỉ cần khi chạy phần Supabase.
+
+## Hướng dẫn cài đặt và chạy
+
+### Windows (PowerShell)
+
+Mở PowerShell tại thư mục chương trình (hoặc mở thư mục rồi chọn
+"Open in Terminal"), sau đó chạy:
+
+```powershell
+pnpm install
+pnpm dev
+```
+
+### macOS / Linux
+
+Mở Terminal tại thư mục chương trình, sau đó chạy:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Sau khi máy chủ khởi động, mở trình duyệt vào **http://localhost:3000** và đăng
+nhập bằng một tài khoản mẫu ở mục dưới. Lần chạy đầu tiên chương trình tự tạo cơ
+sở dữ liệu và dữ liệu mẫu (dự án mẫu, công việc, bài đăng, chiến dịch với số
+liệu theo ngày, sự kiện, tờ trình, bảng cảm hứng…; ngày tháng tính tương đối
+theo ngày chạy nên luôn có việc quá hạn, sắp đến hạn và sự kiện sắp tới để xem).
+
+Dừng chương trình bằng tổ hợp phím Ctrl C trong cửa sổ dòng lệnh.
+
+### Chạy bản chính thức
+
+Bản chính thức chạy nhanh hơn bản phát triển, phù hợp khi trình bày:
+
+```powershell
+pnpm build
+pnpm start
+```
+
+Rồi mở http://localhost:3000 như trên. Lệnh giống nhau trên Windows, macOS và Linux.
+
+## Tài khoản mẫu
+
+Bảy tài khoản ứng với 7 vai trò, mật khẩu chung: `Marketing@2026`
+
+| Vai trò | Thư điện tử đăng nhập |
+|---|---|
+| Trưởng phòng | truongphong@phongmarketing.local |
+| Digital marketing | digital@phongmarketing.local |
+| Content marketing | noidung@phongmarketing.local |
+| Thiết kế | thietke@phongmarketing.local |
+| Dựng phim | dungphim@phongmarketing.local |
+| Marketing tổng hợp | tonghop@phongmarketing.local |
+| Tổ chức sự kiện | sukien@phongmarketing.local |
+
+Đây là tài khoản và dữ liệu mẫu minh họa cho mục đích học tập, chỉ dùng trên máy
+cá nhân. Không dùng mật khẩu mẫu này cho bất kỳ hệ thống thật nào.
+
+## Lệnh thường dùng
+
+| Lệnh | Việc |
+|---|---|
+| `pnpm dev` | Chạy bản phát triển ở http://localhost:3000 |
+| `pnpm build` rồi `pnpm start` | Chạy bản chính thức |
+| `pnpm test` | Chạy bộ kiểm thử đơn vị (Vitest, 71 kiểm thử) |
+| `pnpm lint` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
+| `pnpm reset` | Xóa dữ liệu local; lần chạy sau tự tạo lại dữ liệu mẫu |
+| `pnpm screenshots` | Chụp lại ảnh màn hình vào `screenshots/` (chương trình phải đang chạy) |
+| `node scripts/kiem-thu-thu-cong.mjs` | Kiểm thử bằng trình duyệt thật (9 mục) |
+
+## Kiểm thử
+
+- **Kiểm thử đơn vị**: `pnpm test` chạy 71 kiểm thử Vitest cho các hàm thuần
+  trong `src/lib/domain.ts` (định dạng và đọc tiền, ngày tháng, chỉ số chiến
+  dịch, phân tích CSV, ma trận quyền, luồng trạng thái việc/bài/tờ trình).
+- **Kiểm tra kiểu**: `pnpm lint` chạy TypeScript ở chế độ chỉ kiểm tra, không
+  sinh tệp.
+- **Bản dựng**: `pnpm build` dựng toàn bộ 29 route; dựng thành công nghĩa là
+  mọi trang và API đều biên dịch được.
+- **Kiểm thử trình duyệt**: khi chương trình đang chạy, lệnh
+  `node scripts/kiem-thu-thu-cong.mjs` lái trình duyệt thật qua 9 mục kiểm tra,
+  gồm đăng nhập sai bị từ chối, vai trò không đủ quyền bị chặn ở phía máy chủ,
+  xuất Excel và các luồng chính.
+
 ## Đặt lại dữ liệu mẫu
 
-Dừng chương trình (Ctrl C), chạy `pnpm reset`, rồi `pnpm dev`. Toàn bộ dữ liệu đã
-nhập sẽ bị xóa và dữ liệu mẫu được tạo lại từ đầu.
+Dừng chương trình (Ctrl C), chạy `pnpm reset`, rồi `pnpm dev`. Toàn bộ dữ liệu
+đã nhập sẽ bị xóa và dữ liệu mẫu được tạo lại từ đầu. Chỉ chạy lệnh này khi
+chắc chắn không cần giữ dữ liệu hiện tại.
 
 ## Phần Supabase (khi có Docker)
+
+Thư mục `supabase/` chứa đường triển khai thật: migration SQL gồm kiểu liệt kê,
+23 bảng, chính sách RLS cho từng bảng theo ma trận quyền, trigger giữ luồng
+trạng thái việc/bài/tờ trình, kiểm tra số liệu chiến dịch theo lũy kế, sinh số
+hiệu tờ trình, hàm áp gói việc mẫu, hàm thông báo, view tổng hợp chiến dịch và
+ngân sách dự án, hàm báo cáo kỳ; kèm `seed.sql` gồm danh mục và gói việc mẫu.
+
+Khi máy có Docker và Supabase CLI, chạy:
 
 ```bash
 supabase start        # bật Postgres, Auth, Storage, Studio, hộp thư thử
 supabase db reset     # chạy toàn bộ migration và seed.sql
 ```
 
-Migration gồm 11 kiểu liệt kê, 23 bảng, chính sách RLS cho từng bảng theo ma trận
-quyền, trigger giữ luồng trạng thái việc/bài/tờ trình, kiểm tra số liệu chiến dịch
-theo lũy kế, sinh số hiệu tờ trình, hàm áp gói việc mẫu, hàm thông báo, view tổng
-chiến dịch và ngân sách dự án, hàm báo cáo kỳ. Lưu ý: phần SQL này chưa được chạy
-thử trên Supabase local trong quá trình làm đồ án (máy làm đồ án không có Docker),
-cần chạy `supabase db reset` và kiểm tra lại khi triển khai thật.
+Nói thật về trạng thái: phần SQL này **chưa được chạy trên Supabase local trong
+quá trình làm chương trình** (máy làm việc không có Docker); mã giao diện hiện
+đọc/ghi SQLite. Trước khi triển khai thật cần chạy `supabase db reset`, kiểm tra
+lại RLS và trigger, rồi thay lớp truy cập dữ liệu như đã nêu ở mục kiến trúc.
 
-## Hạn chế đã biết (nói thật)
+## Hạn chế đã biết
 
-- Bản minh họa dùng SQLite một tệp, phù hợp trình bày trên một máy; nhiều người dùng
-  đồng thời và triển khai thật cần chuyển sang Supabase/Postgres như phần trên.
-- Quên mật khẩu chưa gửi thư thật (không có máy chủ thư); trưởng phòng đặt lại mật
-  khẩu tạm trong trang Quản lý người dùng.
-- Chưa có: kéo thả thẻ việc (dùng nút chuyển trạng thái), xem thử như vai trò khác,
-  thông báo thời gian thực (chuông cập nhật khi tải lại trang), rút bảng màu từ ảnh,
-  tệp đính kèm cho việc/bài (chỉ có tải ảnh lên moodboard), lịch tuần cho nội dung,
-  sửa gói việc mẫu trên giao diện (chỉ xem và áp dụng), trang sửa danh mục.
-- Ảnh mẫu trong moodboard là hình minh họa tự vẽ, không phải ảnh dự án thật.
-- Kiểm thử hiện có: kiểm thử đơn vị cho hàm thuần và kiểm thử thủ công bằng trình
-  duyệt; chưa có kiểm thử RLS bằng pgTAP vì chưa chạy Supabase local.
+- Bản minh họa dùng SQLite một tệp, phù hợp chạy trên một máy cho mục đích học
+  tập và trình bày; nhiều người dùng đồng thời và triển khai thật cần chuyển
+  sang Supabase/Postgres.
+- Quên mật khẩu chưa gửi thư thật vì không có máy chủ thư; trưởng phòng đặt lại
+  mật khẩu tạm trong trang Quản lý người dùng.
+- Chưa có: kéo thả thẻ việc (dùng nút chuyển trạng thái), xem thử giao diện như
+  vai trò khác, thông báo thời gian thực (chuông cập nhật khi tải lại trang),
+  rút bảng màu tự động từ ảnh, tệp đính kèm cho việc/bài (chỉ tải ảnh lên
+  moodboard), lịch tuần cho nội dung, sửa gói việc mẫu trên giao diện (chỉ xem
+  và áp dụng), trang sửa danh mục.
+- Ảnh mẫu trong moodboard là hình minh họa tự vẽ, không phải ảnh thật.
+- Kiểm thử hiện có gồm kiểm thử đơn vị cho hàm thuần và kiểm thử trình duyệt;
+  chưa có kiểm thử RLS bằng pgTAP vì chưa chạy Supabase local.
+
+## Ghi chú sử dụng
+
+Chương trình và dữ liệu mẫu trong kho mã này phục vụ mục đích học tập và tham
+khảo cách tổ chức một ứng dụng quản lý nội bộ. Trước khi dùng cho công việc thật
+cần đổi toàn bộ tài khoản, mật khẩu mẫu, chuyển cơ sở dữ liệu sang
+Supabase/Postgres và rà soát lại phân quyền, sao lưu dữ liệu.

@@ -39,7 +39,7 @@ export default async function ChienDichPage({
     <Shell user={user} active="/chien-dich">
       <PageHeader
         title="Chiến dịch quảng cáo"
-        subtitle="Số liệu nhập theo ngày để tính chi phí mỗi khách, mỗi lượt đến xem và mỗi giao dịch."
+        subtitle="Số liệu theo ngày, chi phí mỗi khách và mỗi giao dịch."
       >
         {can(user.role, "taoChienDich") ? (
           <details className="create-box">

@@ -42,7 +42,7 @@ export default async function NhatKyPage({
     <Shell user={user} active="/quan-tri/nhat-ky">
       <PageHeader
         title="Nhật ký hoạt động"
-        subtitle="Chỉ trưởng phòng xem được. Nhật ký chỉ đọc, không sửa và không xóa từ giao diện."
+        subtitle="Chỉ trưởng phòng xem được. Nhật ký chỉ đọc."
       />
       <Flash searchParams={params} />
       <form method="get" className="card" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end", marginBottom: 16 }}>

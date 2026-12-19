@@ -84,7 +84,7 @@ export default async function ChiTietDuAnPage({
       </nav>
 
       {tab === "tong-quan" ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(360px, 100%), 1fr))", gap: 16 }}>
           <section className="card">
             <h2 className="section-title">Thông tin dự án</h2>
             <p>{project.description || "Chưa có mô tả."}</p>
@@ -290,7 +290,7 @@ export default async function ChiTietDuAnPage({
                 <Ve path={back} />
                 <input type="hidden" name="duAnId" value={project.id} />
                 <h3 className="section-title">Nhập ngân sách kế hoạch (đồng)</h3>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 12 }}>
                   {budget.map((b) => (
                     <div className="field" key={b.grp}>
                       <label className="label" htmlFor={`keHoach_${b.grp}`}>{BUDGET_LABELS[b.grp]}</label>
@@ -331,7 +331,7 @@ export default async function ChiTietDuAnPage({
                 <Ve path={back} />
                 <input type="hidden" name="duAnId" value={project.id} />
                 <h3 className="section-title">Thêm chi phí</h3>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 12 }}>
                   <div className="field">
                     <label className="label" htmlFor="nhom">Nhóm ngân sách</label>
                     <select id="nhom" name="nhom" className="input" defaultValue="th">
@@ -391,7 +391,7 @@ export default async function ChiTietDuAnPage({
 
       {tab === "moodboard" ? (
         <section className="card">
-          <h2 className="section-title">Moodboard (bảng cảm hứng) của dự án</h2>
+          <h2 className="section-title">Moodboard của dự án</h2>
           <SimpleTable
             head={["Bảng", "Chủ bảng", "Số mục"]}
             rows={all<{ id: string; title: string; owner_id: string; c: number }>(
@@ -439,7 +439,7 @@ export default async function ChiTietDuAnPage({
               <Ve path={back} />
               <input type="hidden" name="duAnId" value={project.id} />
               <h3 className="section-title">Gắn đối tác vào dự án</h3>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: 12 }}>
                 <div className="field">
                   <label className="label" htmlFor="doiTacGan">Đối tác</label>
                   <select id="doiTacGan" name="doiTacId" className="input">

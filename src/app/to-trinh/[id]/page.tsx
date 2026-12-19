@@ -48,7 +48,7 @@ export default async function ChiTietToTrinhPage({
       </PageHeader>
       <Flash searchParams={query} />
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 16 }}>
         <section className="card">
           <h2 className="section-title">Nội dung tờ trình</h2>
           <table>

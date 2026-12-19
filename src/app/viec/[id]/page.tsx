@@ -49,7 +49,7 @@ export default async function ChiTietViecPage({
         <Link className="btn" href="/viec">Về bảng việc</Link>
       </PageHeader>
       <Flash searchParams={query} />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(360px, 100%), 1fr))", gap: 16 }}>
         <section className="card">
           <h2 className="section-title">Thông tin việc</h2>
           <table>

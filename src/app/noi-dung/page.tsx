@@ -162,7 +162,7 @@ export default async function NoiDungPage({
       {view === "lich-thang" ? (
         <section className="card" style={{ overflowX: "auto" }}>
           <h2 className="section-title">Tháng {month}/{year}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(130px, 1fr))", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(min(130px, 100%), 1fr))", gap: 8 }}>
             {["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"].map((d) => (
               <div key={d} className="small muted" style={{ fontWeight: 600 }}>{d}</div>
             ))}

@@ -68,7 +68,7 @@ export default async function ChiTietSuKienPage({
         </div>
       ) : null}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 16 }}>
         <section className="card">
           <h2 className="section-title">Danh sách chuẩn bị ({doneCount}/{checklist.length})</h2>
           <ProgressBar percent={checklist.length ? (doneCount / checklist.length) * 100 : 0} />

@@ -242,7 +242,7 @@ export default async function ViecPage({
           </table>
         </section>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(260px, 1fr))", gap: 16, overflowX: "auto" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(min(260px, 100%), 1fr))", gap: 16, overflowX: "auto" }}>
           {Object.entries(TASK_STATUS_LABELS).map(([status, label]) => {
             const column = tasks.filter((t) => t.status === status);
             return (

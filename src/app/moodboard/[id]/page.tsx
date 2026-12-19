@@ -137,7 +137,7 @@ export default async function ChiTietBangPage({
       {canEdit ? (
         <section className="card" style={{ marginTop: 20 }}>
           <h2 className="section-title">Thêm mục vào bảng</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 20 }}>
             <form action={themMucBangCamHung} encType="multipart/form-data">
               <Ve path={back} />
               <input type="hidden" name="bangId" value={id} />

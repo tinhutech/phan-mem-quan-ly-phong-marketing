@@ -65,11 +65,11 @@ export default async function ChiTietChienDichPage({
         <StatCard label="Khách để lại thông tin" value={totals.leads} href={back} />
         <StatCard label="Khách đến xem" value={totals.visits} href={back} />
         <StatCard label="Giao dịch" value={totals.deals} href={back} />
-        <StatCard label="Chi phí mỗi khách" value={m.costPerLead === null ? "—" : `${formatMetric(m.costPerLead)} đồng`} href={back} />
-        <StatCard label="Chi phí mỗi giao dịch" value={m.costPerDeal === null ? "—" : `${formatMetric(m.costPerDeal)} đồng`} href={back} />
+        <StatCard label="Chi phí mỗi khách (đồng)" value={m.costPerLead === null ? "—" : formatMetric(m.costPerLead)} href={back} />
+        <StatCard label="Chi phí mỗi giao dịch (đồng)" value={m.costPerDeal === null ? "—" : formatMetric(m.costPerDeal)} href={back} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 16, marginBottom: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 16, marginBottom: 16 }}>
         <section className="card">
           <h2 className="section-title">Phễu khách hàng</h2>
           <table>
@@ -200,7 +200,7 @@ export default async function ChiTietChienDichPage({
             <Ve path={back} />
             <input type="hidden" name="chienDichId" value={id} />
             <h3 className="section-title">Thêm số liệu một ngày</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(130px, 100%), 1fr))", gap: 12 }}>
               <div className="field">
                 <label className="label" htmlFor="ngayMoi">Ngày</label>
                 <input id="ngayMoi" name="ngay" type="date" className="input" defaultValue={addDays(today, 0)} />

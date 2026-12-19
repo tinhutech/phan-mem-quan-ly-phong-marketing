@@ -163,7 +163,7 @@ export default async function TongQuanPage({
         )}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(460px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(460px, 100%), 1fr))", gap: 16 }}>
         <section className="card">
           <h2 className="section-title">Chờ duyệt và quá hạn</h2>
           {waitList.length === 0 && overdueList.length === 0 ? (

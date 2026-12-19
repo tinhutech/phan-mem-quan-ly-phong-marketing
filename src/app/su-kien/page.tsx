@@ -114,7 +114,7 @@ export default async function SuKienPage({
       {events.length === 0 ? (
         <EmptyState message="Chưa có sự kiện nào khớp bộ lọc." actionLabel="Xem tất cả sự kiện" actionHref="/su-kien" />
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))", gap: 16 }}>
           {events.map((e) => {
             const total = one<{ c: number }>(
               "SELECT COUNT(*) c FROM event_checklist WHERE event_id = ?", e.id,

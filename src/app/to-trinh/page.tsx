@@ -46,7 +46,7 @@ export default async function ToTrinhPage({
     <Shell user={user} active="/to-trinh">
       <PageHeader
         title="Tờ trình"
-        subtitle="Số hiệu tự sinh dạng TT-năm-số thứ tự. Tờ trình kế hoạch được duyệt sẽ chuyển dự án sang đã duyệt kế hoạch."
+        subtitle="Số hiệu tự sinh dạng TT-năm-số thứ tự."
       >
         <Link className="btn" href="/to-trinh?cuaToi=1">Tờ trình của tôi</Link>
         <Link className="btn" href="/to-trinh?choToi=1">Đang chờ tôi</Link>

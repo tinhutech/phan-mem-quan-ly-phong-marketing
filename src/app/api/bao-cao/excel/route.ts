@@ -16,6 +16,11 @@ const HEADERS = [
   "Tỉ lệ khách sang đến xem", "Tỉ lệ đến xem sang giao dịch",
 ];
 
+// Chữ do người dùng nhập bắt đầu bằng = + - @ có thể bị Excel hiểu là công thức.
+function safeText(v: string): string {
+  return /^[=+\-@]/.test(v) ? `'${v}` : v;
+}
+
 function addReportSheet(
   wb: ExcelJS.Workbook,
   name: string,
@@ -45,7 +50,7 @@ function addReportSheet(
     const m = campaignMetrics(t);
     const row = ws.getRow(rowIndex++);
     row.values = [
-      label, t.spend, t.impressions, t.clicks, t.leads, t.visits, t.deals,
+      safeText(label), t.spend, t.impressions, t.clicks, t.leads, t.visits, t.deals,
       m.costPerLead === null ? "—" : Math.round(m.costPerLead),
       m.costPerVisit === null ? "—" : Math.round(m.costPerVisit),
       m.costPerDeal === null ? "—" : Math.round(m.costPerDeal),
@@ -68,11 +73,18 @@ function addReportSheet(
 export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Chưa đăng nhập.", { status: 401 });
+  if (user.must_change_password) return new Response("Hãy đổi mật khẩu tạm trước.", { status: 403 });
   const url = new URL(request.url);
   const from = url.searchParams.get("tuNgay") ?? "";
   const to = url.searchParams.get("denNgay") ?? "";
   const projectId = url.searchParams.get("duAn") ?? "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+  const realDate = (v: string) => {
+    const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return false;
+    const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return dt.getUTCFullYear() === +m[1] && dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3];
+  };
+  if (!realDate(from) || !realDate(to) || from > to) {
     return new Response("Kỳ báo cáo không hợp lệ.", { status: 400 });
   }
 
@@ -108,7 +120,7 @@ export async function GET(request: Request) {
   expenseSheet.views = [{ state: "frozen", ySplit: 1 }];
   reportExpenses(from, to, projectId).forEach((e, i) => {
     const row = expenseSheet.getRow(i + 2);
-    row.values = [formatDate(e.spent_on), e.project_name, e.grpLabel, e.description, e.amount];
+    row.values = [formatDate(e.spent_on), safeText(e.project_name), e.grpLabel, safeText(e.description), e.amount];
     row.getCell(5).numFmt = "#,##0";
   });
   expenseSheet.getColumn(1).width = 14;

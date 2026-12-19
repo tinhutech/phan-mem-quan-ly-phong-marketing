@@ -467,6 +467,10 @@ describe("validateContentTransition", () => {
     expect(validateContentTransition("dang", "lam", "truongphong", false, true).ok).toBe(true);
   });
 
+  it("trạng thái đích lạ bị chặn, kể cả trưởng phòng", () => {
+    expect(validateTaskTransition("dang", "trang-thai-la", "truongphong", true).ok).toBe(false);
+    expect(validateContentTransition("lam", "trang-thai-la", "truongphong", true, true).ok).toBe(false);
+  });
   it("chưa soát mà tới duyet/dang luôn chặn, kể cả trưởng phòng", () => {
     expect(validateContentTransition("lam", "duyet", "truongphong", false, false).ok).toBe(false);
     expect(validateContentTransition("lam", "dang", "truongphong", false, false).ok).toBe(false);

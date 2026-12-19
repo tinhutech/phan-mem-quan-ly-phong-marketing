@@ -38,8 +38,18 @@ export default async function BaoCaoPage({
   const user = await requireUser();
   const params = await searchParams;
   const today = todayIso();
-  const from = sp(params, "tuNgay") || addDays(today, -13);
-  const to = sp(params, "denNgay") || today;
+  const realDate = (v: string) => {
+    const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return false;
+    const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return dt.getUTCFullYear() === +m[1] && dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3];
+  };
+  let from = sp(params, "tuNgay") || addDays(today, -13);
+  let to = sp(params, "denNgay") || today;
+  if (!realDate(from) || !realDate(to) || from > to) {
+    from = addDays(today, -13);
+    to = today;
+  }
   const projectId = sp(params, "duAn");
   const byProject = reportByProject(from, to, projectId);
   const byChannel = reportByChannel(from, to, projectId);
@@ -51,7 +61,7 @@ export default async function BaoCaoPage({
     <Shell user={user} active="/bao-cao">
       <PageHeader
         title="Báo cáo kỳ"
-        subtitle={`Kỳ ${formatDate(from)} đến ${formatDate(to)}. Dòng tổng tính lại từ tổng thô, không lấy trung bình các tỉ lệ.`}
+        subtitle={`Kỳ ${formatDate(from)} đến ${formatDate(to)}.`}
       >
         <a className="btn btn-primary" href={excelHref}>Xuất Excel</a>
       </PageHeader>
@@ -139,6 +149,9 @@ function ReportTable({
   return (
     <section className="card" style={{ marginBottom: 16, overflowX: "auto" }}>
       <h2 className="section-title">{title}</h2>
+      <p className="small muted" style={{ margin: "-6px 0 10px" }}>
+        CP là chi phí, tính bằng đồng. Tỉ lệ chuyển: khách sang đến xem / đến xem sang giao dịch.
+      </p>
       {rows.length === 0 ? (
         <p className="muted">Không có số liệu trong kỳ đã chọn.</p>
       ) : (
@@ -148,10 +161,11 @@ function ReportTable({
               <th>{firstColumn}</th><th className="num">Chi tiêu</th>
               <th className="num">Hiển thị</th><th className="num">Nhấp</th>
               <th className="num">Khách</th><th className="num">Đến xem</th>
-              <th className="num">Giao dịch</th><th className="num">Chi phí mỗi khách</th>
-              <th className="num">Chi phí mỗi lượt đến xem</th>
-              <th className="num">Chi phí mỗi giao dịch</th>
-              <th className="num">Tỉ lệ chuyển</th>
+              <th className="num">Giao dịch</th>
+              <th className="num" title="Chi phí mỗi khách để lại thông tin">CP/khách</th>
+              <th className="num" title="Chi phí mỗi lượt khách đến xem">CP/đến xem</th>
+              <th className="num" title="Chi phí mỗi giao dịch">CP/giao dịch</th>
+              <th className="num" title="Khách sang đến xem / đến xem sang giao dịch">Tỉ lệ chuyển</th>
             </tr>
           </thead>
           <tbody>
@@ -173,7 +187,7 @@ function ReportLine({
 }) {
   const m = campaignMetrics(totals);
   const style = bold ? { fontWeight: 700 } : undefined;
-  const money = (v: number | null) => (v === null ? "—" : `${formatMetric(v)} đồng`);
+  const money = (v: number | null) => (v === null ? "—" : formatMetric(v));
   return (
     <tr style={style}>
       <td>{label}</td>

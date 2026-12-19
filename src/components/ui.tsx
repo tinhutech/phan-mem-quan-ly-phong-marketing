@@ -8,17 +8,16 @@ export function Badge({
   children: ReactNode;
   tone?: "accent" | "ok" | "warn" | "danger" | "muted";
 }) {
-  const cls =
-    tone === "accent" ? "badge" : `badge badge-${tone}`;
+  const cls = tone === "accent" ? "badge" : `badge badge-${tone}`;
   return <span className={cls}>{children}</span>;
 }
 
 export function statusTone(status: string): "accent" | "ok" | "warn" | "danger" | "muted" {
-  if (["xong", "dang", "da_duyet", "da_dang"].includes(status)) return "ok";
-  if (["duyet", "cho_truong_phong", "da_trinh", "tam", "cho"].includes(status)) return "warn";
+  if (["xong", "da_duyet", "dang"].includes(status)) return "ok";
+  if (["duyet", "cho_truong_phong", "da_trinh", "tam", "cho", "chuanbi"].includes(status)) return "warn";
   if (["huy", "khong_duyet"].includes(status)) return "danger";
   if (["y", "soan", "moi"].includes(status)) return "muted";
-  return "accent";
+  return "accent"; // dang làm, đang chạy, đang diễn ra...
 }
 
 export function Flash({
@@ -30,18 +29,15 @@ export function Flash({
   const err = typeof searchParams.loi === "string" ? searchParams.loi : "";
   if (!ok && !err) return null;
   return (
-    <div
-      role="status"
-      className="card"
-      style={{
-        marginBottom: 16,
-        borderColor: err ? "var(--danger)" : "var(--ok)",
-        background: err ? "var(--danger-soft)" : "var(--ok-soft)",
-        color: err ? "var(--danger)" : "var(--ok)",
-        fontWeight: 500,
-      }}
-    >
-      {err || ok}
+    <div role={err ? "alert" : "status"} className={`flash ${err ? "flash-err" : "flash-ok"}`}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+        style={{ flexShrink: 0, marginTop: 1 }}>
+        {err
+          ? <path d="M12 8v5M12 16.5v.01M10.3 3.9L2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+          : <path d="M20 6L9 17l-5-5" />}
+      </svg>
+      <span>{err || ok}</span>
     </div>
   );
 }
@@ -56,8 +52,15 @@ export function EmptyState({
   actionHref?: string;
 }) {
   return (
-    <div className="card" style={{ textAlign: "center", padding: 32 }}>
-      <p className="muted" style={{ marginTop: 0 }}>{message}</p>
+    <div className="card empty-state">
+      <div className="empty-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M21 21l-4.3-4.3M8.5 11h5" />
+        </svg>
+      </div>
+      <p className="muted">{message}</p>
       {actionLabel && actionHref ? (
         <Link className="btn btn-primary" href={actionHref}>{actionLabel}</Link>
       ) : null}
@@ -81,11 +84,15 @@ export function PageHeader({
         gap: 16, marginBottom: 20, flexWrap: "wrap",
       }}
     >
-      <div>
+      <div style={{ minWidth: 0 }}>
         <h1 className="page-title">{title}</h1>
-        {subtitle ? <p className="muted" style={{ margin: "4px 0 0" }}>{subtitle}</p> : null}
+        {subtitle ? <p className="page-subtitle">{subtitle}</p> : null}
       </div>
-      {children ? <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{children}</div> : null}
+      {children ? (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-start" }}>
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -103,11 +110,12 @@ export function StatCard({
   return (
     <Link
       href={href}
-      className="card"
-      style={{ display: "block", color: "var(--text)", minWidth: 150, flex: "1 1 150px" }}
+      className="card stat-card"
+      data-tone={tone ?? "accent"}
+      style={{ display: "block", color: "var(--text)", minWidth: 160, flex: "1 1 160px", padding: "15px 18px 15px 20px" }}
     >
-      <div className="small muted">{label}</div>
-      <div className="big-number" style={{ color }}>{value}</div>
+      <div className="stat-label">{label}</div>
+      <div className="big-number" style={{ color, marginTop: 3 }}>{value}</div>
     </Link>
   );
 }
@@ -115,9 +123,12 @@ export function StatCard({
 export function ProgressBar({ percent, state }: { percent: number; state?: string }) {
   const cls = state === "danger" ? "progress progress-danger" :
     state === "warn" ? "progress progress-warn" : "progress";
+  const clamped = Math.min(100, Math.max(0, percent));
   return (
-    <div className={cls} aria-label={`Đã dùng ${Math.round(percent)} phần trăm`}>
-      <div style={{ width: `${Math.min(100, Math.max(0, percent))}%` }} />
+    <div className={cls} role="progressbar" aria-valuenow={Math.round(clamped)}
+      aria-valuemin={0} aria-valuemax={100}
+      aria-label={`Đã dùng ${Math.round(percent)} phần trăm`}>
+      <div style={{ width: `${clamped}%` }} />
     </div>
   );
 }

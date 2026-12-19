@@ -36,8 +36,8 @@ export default async function MoodboardPage({
   return (
     <Shell user={user} active="/moodboard">
       <PageHeader
-        title="Moodboard (bảng cảm hứng)"
-        subtitle="Nơi gom ảnh, màu, ghi chú và liên kết tham khảo cho dự án, việc và bài đăng."
+        title="Moodboard"
+        subtitle="Ảnh, màu, ghi chú và liên kết tham khảo cho dự án."
       >
         <details className="create-box">
           <summary className="btn btn-primary">Tạo moodboard</summary>
@@ -82,7 +82,7 @@ export default async function MoodboardPage({
       {boards.length === 0 ? (
         <EmptyState message="Chưa có bảng cảm hứng nào khớp bộ lọc." actionLabel="Xem tất cả bảng" actionHref="/moodboard" />
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: 16 }}>
           {boards.map((b) => (
             <article key={b.id} className="card" style={{ padding: 0, overflow: "hidden" }}>
               {b.cover ? (

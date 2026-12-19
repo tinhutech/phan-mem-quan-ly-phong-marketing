@@ -17,8 +17,14 @@ export default function CsvImport({
     [text],
   );
 
+  const [fileError, setFileError] = useState("");
   async function onFile(file: File | undefined) {
     if (!file) return;
+    if (file.size > 1_000_000) {
+      setFileError("Tệp quá lớn (tối đa khoảng 1 MB). Hãy chia tệp nhỏ hơn.");
+      return;
+    }
+    setFileError("");
     setText(await file.text());
   }
 
@@ -37,6 +43,7 @@ export default function CsvImport({
           className="input"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
+        {fileError ? <p className="small" style={{ color: "var(--danger)", margin: "6px 0 0" }}>{fileError}</p> : null}
       </div>
       <div className="field">
         <label className="label" htmlFor="noiDungCsvXemTruoc">Hoặc dán nội dung CSV</label>

@@ -10,6 +10,7 @@ export default function SearchBox() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [groups, setGroups] = useState<ResultGroup[]>([]);
+  const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -34,43 +35,50 @@ export default function SearchBox() {
       setGroups([]);
       return;
     }
+    const controller = new AbortController();
     const t = setTimeout(async () => {
+      setLoading(true);
       try {
-        const res = await fetch(`/api/tim-kiem?q=${encodeURIComponent(query.trim())}`);
+        const res = await fetch(`/api/tim-kiem?q=${encodeURIComponent(query.trim())}`, {
+          signal: controller.signal,
+        });
         if (res.ok) setGroups((await res.json()) as ResultGroup[]);
       } catch {
-        setGroups([]);
+        if (!controller.signal.aborted) setGroups([]);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 200);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); controller.abort(); };
   }, [query, open]);
 
   return (
     <>
       <button
         type="button"
-        className="btn"
+        className="btn search-trigger"
         onClick={() => setOpen(true)}
-        style={{ minWidth: 260, justifyContent: "space-between", color: "var(--muted)" }}
         aria-label="Tìm kiếm chung"
       >
-        <span>Tìm dự án, việc, bài đăng…</span>
-        <span className="small">Ctrl K</span>
+        <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
+          </svg>
+          Tìm dự án, việc, bài đăng…
+        </span>
+        <kbd>Ctrl K</kbd>
       </button>
       {open ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Tìm kiếm chung"
-          style={{
-            position: "fixed", inset: 0, background: "rgba(29,35,48,0.35)",
-            zIndex: 50, display: "flex", justifyContent: "center", paddingTop: 80,
-          }}
+          className="search-overlay"
           onClick={() => setOpen(false)}
         >
           <div
-            className="card"
-            style={{ width: "min(640px, 92vw)", height: "fit-content", maxHeight: "70vh", overflow: "auto" }}
+            className="card search-dialog"
             onClick={(e) => e.stopPropagation()}
           >
             <label className="label" htmlFor="tim-kiem-chung">Tìm kiếm chung</label>
@@ -82,8 +90,16 @@ export default function SearchBox() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Nhập ít nhất 2 ký tự, ví dụ: An Bình"
             />
-            {query.trim().length >= 2 && groups.length === 0 ? (
-              <p className="muted">Không tìm thấy kết quả phù hợp.</p>
+            {query.trim().length < 2 ? (
+              <p className="muted small" style={{ marginBottom: 0 }}>
+                Gõ tên dự án, việc, bài đăng, chiến dịch, sự kiện, tờ trình hoặc đối tác.
+              </p>
+            ) : loading ? (
+              <p className="muted" style={{ marginBottom: 0 }}>Đang tìm…</p>
+            ) : groups.length === 0 ? (
+              <p className="muted" style={{ marginBottom: 0 }}>
+                Không tìm thấy kết quả phù hợp. Thử từ khóa ngắn hơn.
+              </p>
             ) : null}
             {groups.map((g) => (
               <div key={g.label} style={{ marginTop: 16 }}>
@@ -92,8 +108,7 @@ export default function SearchBox() {
                   <button
                     key={item.href + item.title}
                     type="button"
-                    className="btn"
-                    style={{ display: "block", width: "100%", textAlign: "left", border: "none", marginTop: 4 }}
+                    className="search-result"
                     onClick={() => {
                       setOpen(false);
                       router.push(item.href);

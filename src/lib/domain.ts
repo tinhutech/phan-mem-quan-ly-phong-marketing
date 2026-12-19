@@ -398,6 +398,8 @@ export function validateTaskTransition(
   role: string,
   isAssigneeOrCreator: boolean,
 ): TransitionResult {
+  if (!["moi", "dang", "duyet", "xong"].includes(to))
+    return fail("Trạng thái việc không hợp lệ.");
   if (from === to) return fail("Việc đã ở trạng thái này.");
   if (role === "truongphong") return okResult;
   if (!isAssigneeOrCreator)
@@ -422,6 +424,8 @@ export function validateContentTransition(
   isOwner: boolean,
   policyChecked: boolean,
 ): TransitionResult {
+  if (!["y", "lam", "duyet", "dang"].includes(to))
+    return fail("Trạng thái bài không hợp lệ.");
   if (from === to) return fail("Bài đã ở trạng thái này.");
   if ((to === "duyet" || to === "dang") && !policyChecked)
     return fail("Chưa soát đủ danh sách quy định nên chưa gửi duyệt hoặc đăng được.");

@@ -30,9 +30,16 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   return user;
 }
 
-export async function requireUser(): Promise<CurrentUser> {
+export async function requireUser(
+  options: { allowMustChangePassword?: boolean } = {},
+): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/dang-nhap");
+  // Mật khẩu tạm chưa đổi thì chưa vào được trang nào khác,
+  // kể cả khi gõ thẳng địa chỉ (không chỉ chặn ở trang tổng quan).
+  if (user.must_change_password && !options.allowMustChangePassword) {
+    redirect("/doi-mat-khau");
+  }
   return user;
 }
 
@@ -50,6 +57,7 @@ export async function createSession(userId: string) {
   store.set(SESSION_COOKIE, sid, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 7 * 24 * 3600,
   });

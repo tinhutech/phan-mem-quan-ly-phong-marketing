@@ -95,7 +95,7 @@ export default async function DuAnPage({
       {projects.length === 0 ? (
         <EmptyState message="Chưa có dự án nào khớp bộ lọc." actionLabel="Xem tất cả dự án" actionHref="/du-an" />
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(340px, 100%), 1fr))", gap: 16 }}>
           {projects.map((p) => {
             const total = one<{ c: number }>("SELECT COUNT(*) c FROM tasks WHERE project_id = ?", p.id)?.c ?? 0;
             const doneTasks = one<{ c: number }>(

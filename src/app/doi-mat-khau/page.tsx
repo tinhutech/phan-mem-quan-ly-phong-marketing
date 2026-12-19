@@ -11,7 +11,7 @@ export default async function DoiMatKhauPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const user = await requireUser();
+  const user = await requireUser({ allowMustChangePassword: true });
   const params = await searchParams;
   return (
     <Shell user={user} active="/doi-mat-khau">

@@ -31,7 +31,7 @@ export default async function NguoiDungPage({
     <Shell user={user} active="/quan-tri/nguoi-dung">
       <PageHeader
         title="Quản lý người dùng"
-        subtitle="Chỉ trưởng phòng tạo tài khoản, gán vai trò và khóa tài khoản. Không có trang đăng ký công khai."
+        subtitle="Chỉ trưởng phòng tạo tài khoản, gán vai trò và khóa tài khoản."
       >
         <details className="create-box">
           <summary className="btn btn-primary">Thêm người dùng</summary>

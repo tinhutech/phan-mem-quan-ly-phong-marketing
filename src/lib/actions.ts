@@ -29,9 +29,31 @@ function int(fd: FormData, name: string): number {
 function money(fd: FormData, name: string): number {
   return parseMoneyInput(str(fd, name)) ?? 0;
 }
+function safeInternalPath(v: string, fallback: string): string {
+  // Chỉ nhận đường dẫn nội bộ; "//ten-mien" hay "/\\ten-mien" là chuyển hướng ra ngoài.
+  if (!v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\")) return fallback;
+  return v;
+}
 function ve(fd: FormData, fallback = "/"): string {
-  const v = str(fd, "_ve");
-  return v.startsWith("/") ? v : fallback;
+  return safeInternalPath(str(fd, "_ve"), fallback);
+}
+const EXISTS_TABLES: Record<string, string> = {
+  projects: "projects", users: "users", moodboards: "moodboards",
+  partners: "partners", events: "events",
+};
+function exists(table: keyof typeof EXISTS_TABLES, id: string | null): boolean {
+  if (!id) return false;
+  return Boolean(one(`SELECT id FROM ${EXISTS_TABLES[table]} WHERE id = ?`, id));
+}
+function isRealDateInput(v: string): boolean {
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return dt.getUTCFullYear() === +m[1] && dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3];
+}
+function httpsUrlOrEmpty(v: string): string | null {
+  if (!v) return "";
+  return v.startsWith("https://") ? v : null;
 }
 function withMsg(pathname: string, key: "thongbao" | "loi", msg: string): string {
   const sep = pathname.includes("?") ? "&" : "?";
@@ -108,6 +130,9 @@ export async function doiMatKhau(fd: FormData) {
     "UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?",
     hashPassword(next), nowIso(), user.id,
   );
+  // Thu hồi mọi phiên cũ rồi cấp phiên mới cho máy đang đổi mật khẩu.
+  run("DELETE FROM sessions WHERE user_id = ?", user.id);
+  await createSession(user.id);
   logActivity(user.id, "user", user.id, null, "change_password", `${user.full_name} đã đổi mật khẩu.`);
   done("/", "Đã đổi mật khẩu.");
 }
@@ -218,7 +243,7 @@ export async function taoDuAn(fd: FormData) {
     `INSERT INTO projects (id, name, slug, developer, location, description, phase, plan_state, launch_date, created_by, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, name, slug, str(fd, "chuDauTu"), str(fd, "diaDiem"), str(fd, "moTa"),
-    str(fd, "giaiDoan") || "chuanbi", "soan", str(fd, "ngayMoBan") || null, user.id, ts, ts,
+    PHASE_LABELS[str(fd, "giaiDoan")] ? str(fd, "giaiDoan") : "chuanbi", "soan", str(fd, "ngayMoBan") || null, user.id, ts, ts,
   );
   for (const grp of ["qc", "th", "sx", "sk", "bc"]) {
     run("INSERT INTO project_budgets (project_id, grp, planned) VALUES (?,?,0)", id, grp);
@@ -240,7 +265,7 @@ export async function suaDuAn(fd: FormData) {
     "SELECT name, phase, slug FROM projects WHERE id = ?", id,
   );
   if (!project) fail(back, "Không tìm thấy dự án.");
-  const phase = str(fd, "giaiDoan") || project.phase;
+  const phase = PHASE_LABELS[str(fd, "giaiDoan")] ? str(fd, "giaiDoan") : project.phase;
   run(
     `UPDATE projects SET developer = ?, location = ?, description = ?, phase = ?,
      launch_date = ?, archived = ?, updated_at = ? WHERE id = ?`,
@@ -263,6 +288,7 @@ export async function luuNganSach(fd: FormData) {
   const back = ve(fd, "/du-an");
   guard(user, "nganSach", back);
   const projectId = str(fd, "duAnId");
+  if (!exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
   for (const grp of ["qc", "th", "sx", "sk", "bc"]) {
     const planned = money(fd, `keHoach_${grp}`);
     run(
@@ -286,15 +312,29 @@ export async function themChiPhi(fd: FormData) {
   }
   if (eventId && grp === "sk") guard(user, "chiPhiSuKien", back);
   else guard(user, "nganSach", back);
+  if (!BUDGET_LABELS[grp]) fail(back, "Nhóm ngân sách không hợp lệ.");
   const amount = money(fd, "soTien");
   if (amount <= 0) fail(back, "Số tiền chi phí phải lớn hơn 0.");
   const projectId = str(fd, "duAnId");
+  if (!exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
+  const partnerId = str(fd, "doiTacId") || null;
+  if (partnerId && !exists("partners", partnerId)) fail(back, "Không tìm thấy đối tác.");
+  if (eventId) {
+    const ev = one<{ project_id: string | null }>(
+      "SELECT project_id FROM events WHERE id = ?", eventId);
+    if (!ev) fail(back, "Không tìm thấy sự kiện.");
+    if (ev.project_id && ev.project_id !== projectId) {
+      fail(back, "Sự kiện không thuộc dự án đã chọn.");
+    }
+  }
+  const spentOn = str(fd, "ngayChi") || todayIso();
+  if (!isRealDateInput(spentOn)) fail(back, "Ngày chi không hợp lệ.");
   const id = newId();
   run(
     `INSERT INTO expenses (id, project_id, grp, amount, spent_on, description, partner_id, event_id, created_by, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-    id, projectId, grp, amount, str(fd, "ngayChi") || todayIso(),
-    str(fd, "moTa"), str(fd, "doiTacId") || null, eventId, user.id, nowIso(), nowIso(),
+    id, projectId, grp, amount, spentOn,
+    str(fd, "moTa"), partnerId, eventId, user.id, nowIso(), nowIso(),
   );
   logActivity(user.id, "expense", id, projectId, "create_expense",
     `${user.full_name} thêm chi phí ${BUDGET_LABELS[grp] ?? grp}: ${str(fd, "moTa")}.`);
@@ -357,13 +397,16 @@ export async function taoViec(fd: FormData) {
   const role = str(fd, "vaiTroNhan");
   if (!title || !ROLE_LABELS[role]) fail(back, "Hãy nhập tiêu đề và vị trí nhận việc.");
   const assigneeId = str(fd, "nguoiNhan") || null;
+  if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
+  if (assigneeId && !exists("users", assigneeId)) fail(back, "Không tìm thấy người nhận việc.");
+  if (str(fd, "moodboardId") && !exists("moodboards", str(fd, "moodboardId"))) fail(back, "Không tìm thấy moodboard.");
   const id = newId();
   const ts = nowIso();
   run(
     `INSERT INTO tasks (id, project_id, title, type_code, note, assignee_role, assignee_id, status, priority, due_date, moodboard_id, created_by, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,'moi',?,?,?,?,?,?)`,
     id, str(fd, "duAnId") || null, title, str(fd, "loaiViec") || "khac",
-    str(fd, "yeuCau"), role, assigneeId, int(fd, "mucGap") || 2,
+    str(fd, "yeuCau"), role, assigneeId, [1, 2, 3].includes(int(fd, "mucGap")) ? int(fd, "mucGap") : 2,
     str(fd, "han") || addDays(todayIso(), 3), str(fd, "moodboardId") || null, user.id, ts, ts,
   );
   logActivity(user.id, "task", id, str(fd, "duAnId") || null, "create_task",
@@ -469,6 +512,14 @@ export async function binhLuan(fd: FormData) {
   const entityType = str(fd, "loaiDoiTuong");
   const entityId = str(fd, "doiTuongId");
   if (!body) fail(back, "Hãy nhập nội dung bình luận.");
+  if (body.length > 2000) fail(back, "Bình luận tối đa 2000 ký tự.");
+  const COMMENT_TABLES: Record<string, string> = {
+    task: "tasks", content: "content_items", event: "events",
+  };
+  const commentTable = COMMENT_TABLES[entityType];
+  if (!commentTable || !one(`SELECT id FROM ${commentTable} WHERE id = ?`, entityId)) {
+    fail(back, "Không tìm thấy nội dung cần bình luận.");
+  }
   run("INSERT INTO comments (id, entity_type, entity_id, author_id, body, created_at) VALUES (?,?,?,?,?,?)",
     newId(), entityType, entityId, user.id, body, nowIso());
   logActivity(user.id, entityType, entityId, null, "comment",
@@ -483,7 +534,8 @@ export async function apDungGoiViec(fd: FormData) {
   const packId = str(fd, "goiId");
   const projectId = str(fd, "duAnId") || null;
   const anchor = str(fd, "ngayMoc");
-  if (!anchor) fail(back, "Hãy chọn ngày mốc.");
+  if (!isRealDateInput(anchor)) fail(back, "Hãy chọn ngày mốc hợp lệ.");
+  if (projectId && !exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
   const pack = one<{ name: string }>("SELECT name FROM task_packs WHERE id = ?", packId);
   const items = all<{ title: string; type_code: string; assignee_role: string; offset_days: number; note: string }>(
     "SELECT title, type_code, assignee_role, offset_days, note FROM task_pack_items WHERE pack_id = ? ORDER BY sort",
@@ -513,10 +565,14 @@ export async function apDungGoiViec(fd: FormData) {
 // ---------- Lịch nội dung ----------
 function refreshPolicy(contentId: string, userId: string): boolean {
   const total = catalog("policy_check").length;
-  const checked = one<{ c: number }>(
-    "SELECT COUNT(*) AS c FROM content_checks WHERE content_id = ? AND checked = 1",
-    contentId,
-  )?.c ?? 0;
+  const codes = catalog("policy_check").map((c) => c.code);
+  const checked = codes.length
+    ? one<{ c: number }>(
+        `SELECT COUNT(*) AS c FROM content_checks
+         WHERE content_id = ? AND checked = 1 AND code IN (${codes.map(() => "?").join(",")})`,
+        contentId, ...codes,
+      )?.c ?? 0
+    : 0;
   const ready = total > 0 && checked >= total;
   run(
     "UPDATE content_items SET policy_checked = ?, policy_checked_by = ?, policy_checked_at = ? WHERE id = ?",
@@ -530,6 +586,9 @@ export async function taoBai(fd: FormData) {
   const back = ve(fd, "/noi-dung");
   const title = str(fd, "tieuDe");
   if (!title) fail(back, "Hãy nhập tiêu đề bài.");
+  if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
+  if (str(fd, "nguoiLam") && !exists("users", str(fd, "nguoiLam"))) fail(back, "Không tìm thấy người làm bài.");
+  if (str(fd, "moodboardId") && !exists("moodboards", str(fd, "moodboardId"))) fail(back, "Không tìm thấy moodboard.");
   const id = newId();
   const ts = nowIso();
   run(
@@ -537,7 +596,7 @@ export async function taoBai(fd: FormData) {
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, str(fd, "duAnId") || null, title, str(fd, "dangBai") || "baiviet",
     str(fd, "kenh") || "facebook", str(fd, "ngayDang") || addDays(todayIso(), 3),
-    str(fd, "vaiTroLam") || user.role, str(fd, "nguoiLam") || user.id,
+    ROLE_LABELS[str(fd, "vaiTroLam")] ? str(fd, "vaiTroLam") : user.role, str(fd, "nguoiLam") || user.id,
     "y", str(fd, "yeuCau"), str(fd, "noiDungBai"), str(fd, "moodboardId") || null,
     user.id, ts, ts,
   );
@@ -560,12 +619,14 @@ export async function suaBai(fd: FormData) {
   if (user.role !== "truongphong" && item.owner_id !== user.id && item.created_by !== user.id) {
     fail(back, "Chỉ người làm bài, người tạo bài hoặc trưởng phòng mới sửa được bài này.");
   }
+  const externalUrl = httpsUrlOrEmpty(str(fd, "lienKetBai"));
+  if (externalUrl === null) fail(back, "Liên kết bài đã đăng phải bắt đầu bằng https://");
   run(
     `UPDATE content_items SET title = ?, kind_code = ?, channel_code = ?, publish_date = ?,
      brief = ?, body = ?, external_url = ?, updated_at = ? WHERE id = ?`,
     str(fd, "tieuDe") || item.title, str(fd, "dangBai"), str(fd, "kenh"),
     str(fd, "ngayDang") || null, str(fd, "yeuCau"), str(fd, "noiDungBai"),
-    str(fd, "lienKetBai"), nowIso(), id,
+    externalUrl, nowIso(), id,
   );
   logActivity(user.id, "content", id, item.project_id, "update_content",
     `${user.full_name} sửa bài: ${str(fd, "tieuDe") || item.title}.`);
@@ -583,6 +644,9 @@ export async function tichSoatQuyDinh(fd: FormData) {
   if (!item) fail(back, "Không tìm thấy bài đăng.");
   if (user.role !== "truongphong" && item.owner_id !== user.id && item.created_by !== user.id) {
     fail(back, "Chỉ người làm bài, người tạo bài hoặc trưởng phòng mới soát được bài này.");
+  }
+  if (!catalog("policy_check").some((c) => c.code === code)) {
+    fail(back, "Mục soát quy định không hợp lệ.");
   }
   const row = one<{ checked: number }>(
     "SELECT checked FROM content_checks WHERE content_id = ? AND code = ?", contentId, code,
@@ -631,8 +695,10 @@ export async function chuyenTrangThaiBai(fd: FormData) {
   }
   const ts = nowIso();
   if (to === "dang") {
+    const externalUrl = httpsUrlOrEmpty(str(fd, "lienKetBai"));
+    if (externalUrl === null) fail(back, "Liên kết bài đã đăng phải bắt đầu bằng https://");
     run("UPDATE content_items SET status = 'dang', approved_by = ?, published_at = ?, external_url = ?, updated_at = ? WHERE id = ?",
-      user.id, ts, str(fd, "lienKetBai"), ts, id);
+      user.id, ts, externalUrl, ts, id);
   } else if (item.status === "dang" && to === "lam") {
     run("UPDATE content_items SET status = 'lam', published_at = NULL, updated_at = ? WHERE id = ?", ts, id);
   } else {
@@ -708,6 +774,8 @@ export async function taoChienDich(fd: FormData) {
   const name = str(fd, "ten");
   const projectId = str(fd, "duAnId");
   if (!name || !projectId) fail(back, "Hãy nhập tên chiến dịch và chọn dự án.");
+  if (!exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
+  if (str(fd, "nguoiPhuTrach") && !exists("users", str(fd, "nguoiPhuTrach"))) fail(back, "Không tìm thấy người phụ trách.");
   const start = str(fd, "ngayBatDau") || todayIso();
   const end = str(fd, "ngayKetThuc") || null;
   if (end && end < start) fail(back, "Ngày kết thúc không được trước ngày bắt đầu.");
@@ -809,7 +877,9 @@ export async function nhapCsvChienDich(fd: FormData) {
   );
   if (!campaign) fail(back, "Không tìm thấy chiến dịch.");
   const text = str(fd, "noiDungCsv");
+  if (text.length > 1_000_000) fail(back, "Tệp CSV quá lớn (tối đa khoảng 1 MB).");
   const { rows, errors } = parseCampaignCsv(text);
+  if (rows.length > 1000) fail(back, "Tệp CSV tối đa 1000 dòng số liệu.");
   if (rows.length === 0) {
     fail(back, `Không có dòng hợp lệ để nhập. ${errors[0]?.message ?? ""}`);
   }
@@ -851,6 +921,8 @@ export async function taoSuKien(fd: FormData) {
   guard(user, "suKien", back);
   const name = str(fd, "ten");
   if (!name) fail(back, "Hãy nhập tên sự kiện.");
+  if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
+  if (str(fd, "nguoiPhuTrach") && !exists("users", str(fd, "nguoiPhuTrach"))) fail(back, "Không tìm thấy người phụ trách.");
   const id = newId();
   run(
     `INSERT INTO events (id, project_id, name, event_date, start_time, place, guests_expected, budget, status, owner_id, note, created_at, updated_at)
@@ -991,7 +1063,7 @@ export async function ganDoiTacVaoDuAn(fd: FormData) {
      ON CONFLICT(project_id, partner_id, job) DO UPDATE SET status = excluded.status,
        quote_amount = excluded.quote_amount`,
     newId(), projectId, partnerId, str(fd, "congViec"),
-    str(fd, "trangThai") || "dang", money(fd, "giaBao"),
+    ["dang", "cho", "xong"].includes(str(fd, "trangThai")) ? str(fd, "trangThai") : "dang", money(fd, "giaBao"),
   );
   logActivity(user.id, "partner", partnerId, projectId, "assign_partner",
     `${user.full_name} gắn đối tác vào dự án: ${str(fd, "congViec")}.`);
@@ -1012,6 +1084,7 @@ export async function taoToTrinh(fd: FormData) {
   const back = ve(fd, "/to-trinh");
   const title = str(fd, "tieuDe");
   if (!title) fail(back, "Hãy nhập tiêu đề tờ trình.");
+  if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   const year = Number(todayIso().slice(0, 4));
   let seq = (one<{ c: number }>(
     "SELECT COUNT(*) AS c FROM proposals WHERE ref_no LIKE ?", `TT-${year}-%`,
@@ -1115,6 +1188,7 @@ export async function taoBangCamHung(fd: FormData) {
   const back = ve(fd, "/moodboard");
   const title = str(fd, "tieuDe");
   if (!title) fail(back, "Hãy nhập tên bảng cảm hứng.");
+  if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   const id = newId();
   run(
     `INSERT INTO moodboards (id, project_id, title, description, owner_id, created_at, updated_at)
@@ -1161,6 +1235,7 @@ export async function themMucBangCamHung(fd: FormData) {
     const sample = str(fd, "anhMau");
     const file = fd.get("tepAnh");
     if (sample) {
+      if (!/^\/mau\/mau-[123]\.svg$/.test(sample)) fail(back, "Ảnh mẫu không hợp lệ.");
       storagePath = sample;
     } else if (file instanceof File && file.size > 0) {
       if (file.size > 10 * 1024 * 1024) fail(back, "Ảnh tối đa 10 MB.");
@@ -1186,7 +1261,7 @@ export async function themMucBangCamHung(fd: FormData) {
     `INSERT INTO moodboard_items (id, board_id, type, storage_path, color_hex, text, url, caption, tags, size, sort, created_by, created_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     newId(), boardId, type, storagePath, colorHex, text, url,
-    str(fd, "chuThich"), str(fd, "nhan"), str(fd, "kichThuoc") || "m",
+    str(fd, "chuThich"), str(fd, "nhan"), ["s", "m", "l"].includes(str(fd, "kichThuoc")) ? str(fd, "kichThuoc") : "m",
     maxSort + 1, user.id, nowIso(),
   );
   run("UPDATE moodboards SET updated_at = ? WHERE id = ?", nowIso(), boardId);
@@ -1228,8 +1303,8 @@ export async function danhDauDaDoc(fd: FormData) {
   const back = ve(fd, "/thong-bao");
   run("UPDATE notifications SET read_at = ? WHERE id = ? AND user_id = ?",
     nowIso(), str(fd, "thongBaoId"), user.id);
-  const link = str(fd, "lienKet");
-  if (link.startsWith("/")) redirect(link);
+  const link = safeInternalPath(str(fd, "lienKet"), "");
+  if (link) redirect(link);
   done(back, "Đã đánh dấu đã đọc.");
 }
 

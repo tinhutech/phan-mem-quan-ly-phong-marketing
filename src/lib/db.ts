@@ -1,5 +1,5 @@
 import Database from "better-sqlite3";
-import { randomUUID, scryptSync, randomBytes } from "node:crypto";
+import { randomUUID, scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { addDays, todayIso } from "./domain";
@@ -40,8 +40,9 @@ export function hashPassword(password: string): string {
 export function verifyPassword(password: string, stored: string): boolean {
   const parts = String(stored).split(":");
   if (parts.length !== 3 || parts[0] !== "scrypt") return false;
-  const hash = scryptSync(password, parts[1], 64).toString("hex");
-  return hash === parts[2];
+  const hash = scryptSync(password, parts[1], 64);
+  const expected = Buffer.from(parts[2], "hex");
+  return expected.length === hash.length && timingSafeEqual(hash, expected);
 }
 
 function createSchema(d: Database.Database) {
