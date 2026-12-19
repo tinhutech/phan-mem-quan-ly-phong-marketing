@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --text: #1D2330;
+  --muted: #667085;
+  --line: #E4E7EC;
+  --accent: #0B6E6E;
+  --accent-soft: #E1F3F1;
+  --ok: #067647;
+  --ok-soft: #E3F6EC;
+  --warn: #A15C07;
+  --warn-soft: #FDF1DC;
+  --danger: #B42318;
+  --danger-soft: #FDECEA;
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 14px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th {
+  text-align: left; font-size: 12px; color: var(--muted); font-weight: 600;
+  padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.num { text-align: right; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-card); padding: 16px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; justify-content: center;
+  border-radius: var(--radius-control); border: 1px solid var(--line);
+  background: var(--surface); color: var(--text);
+  padding: 7px 14px; font-size: 14px; font-weight: 500; cursor: pointer;
+  font-family: inherit; transition: background-color 150ms, opacity 150ms;
+}
+.btn:hover { background: var(--bg); text-decoration: none; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #095c5c; }
+.btn-danger { color: var(--danger); }
+.btn-sm { padding: 4px 10px; font-size: 13px; }
+.input, select.input, textarea.input {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--radius-control);
+  padding: 8px 10px; font-size: 14px; font-family: inherit; background: var(--surface);
+  color: var(--text);
+}
+.label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.field { margin-bottom: 12px; }
+.badge {
+  display: inline-block; border-radius: 999px; padding: 2px 10px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: var(--accent-soft); color: var(--accent);
+}
+.badge-ok { background: var(--ok-soft); color: var(--ok); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-muted { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.page-title { font-size: 20px; font-weight: 600; margin: 0; }
+.section-title { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+.big-number { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.progress { height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); }
+.progress-warn > div { background: var(--warn); }
+.progress-danger > div { background: var(--danger); }
+details.create-box > summary { cursor: pointer; list-style: none; }
+details.create-box > summary::-webkit-details-marker { display: none; }
+.masonry { columns: 3; column-gap: 16px; }
+.masonry > * { break-inside: avoid; margin-bottom: 16px; }
+@media (max-width: 1100px) { .masonry { columns: 2; } }
+@media (max-width: 700px) { .masonry { columns: 1; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .print-area { max-width: 100% !important; padding: 0 !important; }
+}
