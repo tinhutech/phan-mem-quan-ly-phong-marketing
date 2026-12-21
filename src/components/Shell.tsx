@@ -34,7 +34,7 @@ const ICONS: Record<string, string> = {
   "/quan-tri/nhat-ky": "M12 8v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z",
 };
 
-const NAV: Array<{ href: string; label: string; group: string; adminOnly?: boolean }> = [
+const NAV: Array<{ href: string; label: string; group: string; adminOnly?: boolean; roles?: string[] }> = [
   { href: "/", label: "Tổng quan", group: "Công việc" },
   { href: "/du-an", label: "Dự án", group: "Công việc" },
   { href: "/viec", label: "Công việc", group: "Công việc" },
@@ -45,7 +45,7 @@ const NAV: Array<{ href: string; label: string; group: string; adminOnly?: boole
   { href: "/doi-tac", label: "Đối tác", group: "Hồ sơ" },
   { href: "/to-trinh", label: "Tờ trình", group: "Hồ sơ" },
   { href: "/moodboard", label: "Moodboard", group: "Hồ sơ" },
-  { href: "/bao-cao", label: "Báo cáo kỳ", group: "Hồ sơ" },
+  { href: "/bao-cao", label: "Báo cáo kỳ", group: "Hồ sơ", roles: ["truongphong", "tonghop"] },
   { href: "/quan-tri/nguoi-dung", label: "Quản lý người dùng", group: "Quản trị", adminOnly: true },
   { href: "/quan-tri/nhat-ky", label: "Nhật ký hoạt động", group: "Quản trị", adminOnly: true },
 ];
@@ -63,7 +63,7 @@ export default function Shell({
     "SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND read_at IS NULL",
     user.id,
   )?.c ?? 0;
-  const items = NAV.filter((n) => !n.adminOnly || user.role === "truongphong");
+  const items = NAV.filter((n) => (!n.adminOnly || user.role === "truongphong") && (!n.roles || n.roles.includes(user.role)));
   let lastGroup = "";
   return (
     <div className="shell">

@@ -31,7 +31,9 @@ export default async function ChiTietToTrinhPage({
   const back = `/to-trinh/${id}`;
   const isAuthor = item.author_id === user.id;
   const isTp = user.role === "truongphong";
-  const canEdit = isTp || (isAuthor && (item.status === "soan" || item.status === "khong_duyet"));
+  const canEdit =
+    item.status !== "da_duyet" && item.status !== "da_trinh" &&
+    (isTp || (isAuthor && (item.status === "soan" || item.status === "khong_duyet")));
   const comments = all<{ id: string; author_id: string; body: string; created_at: string }>(
     "SELECT id, author_id, body, created_at FROM comments WHERE entity_type = 'proposal' AND entity_id = ? ORDER BY created_at",
     id,
@@ -70,8 +72,14 @@ export default async function ChiTietToTrinhPage({
 
           <h2 className="section-title" style={{ marginTop: 24 }}>Luồng tờ trình</h2>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {item.status === "soan" && (isAuthor || isTp) ? (
+            {item.status === "soan" && isAuthor && isTp ? (
+              <MoveForm id={id} to="da_trinh" label="Trình lên cấp trên" back={back} primary />
+            ) : null}
+            {item.status === "soan" && isAuthor && !isTp ? (
               <MoveForm id={id} to="cho_truong_phong" label="Gửi trưởng phòng" back={back} primary />
+            ) : null}
+            {item.status === "cho_truong_phong" && isAuthor && !isTp ? (
+              <MoveForm id={id} to="soan" label="Rút lại để sửa" back={back} />
             ) : null}
             {item.status === "khong_duyet" && (isAuthor || isTp) ? (
               <MoveForm id={id} to="soan" label="Soạn lại" back={back} primary />

@@ -5,10 +5,10 @@ import { all, one, catalogLabel } from "@/lib/db";
 import {
   TASK_STATUS_LABELS, ROLE_LABELS, PRIORITY_LABELS, formatDate, formatDateTime,
 } from "@/lib/domain";
-import { binhLuan, nhanViec, xoaViec } from "@/lib/actions";
+import { binhLuan, nhanViec, xoaViec, suaViec } from "@/lib/actions";
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, Ve } from "@/components/ui";
-import { userName, projectName, type SearchParams } from "@/lib/queries";
+import { userName, projectName, activeUsers, type SearchParams } from "@/lib/queries";
 import { TaskMoveButtons } from "../page";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export default async function ChiTietViecPage({
   const board = task.moodboard_id
     ? one<{ id: string; title: string }>("SELECT id, title FROM moodboards WHERE id = ?", task.moodboard_id)
     : undefined;
-  const canClaim = !task.assignee_id && (user.role === task.assignee_role || user.role === "truongphong");
+  const canClaim = task.status === "moi" && !task.assignee_id && (user.role === task.assignee_role || user.role === "truongphong");
 
   return (
     <Shell user={user} active="/viec">
@@ -88,9 +88,54 @@ export default async function ChiTietViecPage({
             ) : null}
           </div>
           <p className="small muted">
-            Người thường chỉ bắt đầu, gửi duyệt và rút lại việc của mình.
-            Duyệt hoàn thành, trả lại và mở lại là quyền của trưởng phòng, chặn ở máy chủ.
+            Giao việc ngang cấp là đề xuất chờ trưởng phòng duyệt giao.
+            Người được giao bắt đầu, gửi duyệt và rút lại việc của mình.
+            Duyệt giao, duyệt hoàn thành, trả lại, sửa và xóa việc là quyền của
+            trưởng phòng, chặn ở máy chủ.
           </p>
+          {user.role === "truongphong" && task.status !== "xong" && task.status !== "huy" ? (
+            <form action={suaViec} style={{ marginTop: 16 }}>
+              <Ve path={back} />
+              <input type="hidden" name="viecId" value={task.id} />
+              <h3 className="section-title">Sửa việc (trưởng phòng)</h3>
+              <div className="field">
+                <label className="label" htmlFor="suaTieuDe">Tiêu đề việc</label>
+                <input id="suaTieuDe" name="tieuDe" className="input" defaultValue={task.title} />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div className="field">
+                  <label className="label" htmlFor="suaVaiTro">Giao cho vị trí</label>
+                  <select id="suaVaiTro" name="vaiTroNhan" className="input" defaultValue={task.assignee_role}>
+                    {Object.entries(ROLE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label className="label" htmlFor="suaNguoiNhan">Giao đích danh</label>
+                  <select id="suaNguoiNhan" name="nguoiNhan" className="input" defaultValue={task.assignee_id ?? ""}>
+                    <option value="">Để cả vị trí nhận việc</option>
+                    {activeUsers().map((u) => (
+                      <option key={u.id} value={u.id}>{u.full_name} · {ROLE_LABELS[u.role]}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label className="label" htmlFor="suaHan">Hạn</label>
+                  <input id="suaHan" name="han" type="date" className="input" defaultValue={task.due_date ?? ""} />
+                </div>
+                <div className="field">
+                  <label className="label" htmlFor="suaMucGap">Mức gấp</label>
+                  <select id="suaMucGap" name="mucGap" className="input" defaultValue={String(task.priority)}>
+                    {Object.entries(PRIORITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label className="label" htmlFor="suaYeuCau">Yêu cầu công việc</label>
+                <textarea id="suaYeuCau" name="yeuCau" rows={3} className="input" defaultValue={task.note} />
+              </div>
+              <button type="submit" className="btn btn-primary">Lưu việc</button>
+            </form>
+          ) : null}
         </section>
 
         <section className="card">

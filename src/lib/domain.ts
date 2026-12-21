@@ -42,16 +42,20 @@ export const BUDGET_LABELS: Record<string, string> = {
   bc: "Truyền thông báo chí",
 };
 export const TASK_STATUS_LABELS: Record<string, string> = {
+  de_xuat: "Đề xuất giao việc",
   moi: "Mới giao",
   dang: "Đang làm",
   duyet: "Chờ duyệt",
   xong: "Hoàn thành",
+  huy: "Đã từ chối",
 };
 export const CONTENT_STATUS_LABELS: Record<string, string> = {
+  de_xuat: "Đề xuất giao bài",
   y: "Ý tưởng",
   lam: "Đang làm",
   duyet: "Chờ duyệt",
   dang: "Đã đăng",
+  huy: "Đã từ chối",
 };
 export const CAMPAIGN_STATUS_LABELS: Record<string, string> = {
   chay: "Đang chạy",
@@ -101,7 +105,7 @@ const PERMISSIONS: Record<string, string[]> = {
   toTrinhKetQua: ["truongphong"],
   nhatKy: ["truongphong"],
   danhMuc: ["truongphong"],
-  baoCao: [...ROLES],
+  baoCao: ["truongphong", "tonghop"],
 };
 
 export function can(role: string, action: string): boolean {
@@ -407,14 +411,31 @@ export function validateTaskTransition(
   from: string,
   to: string,
   role: string,
-  isAssigneeOrCreator: boolean,
+  isAssignee: boolean,
+  isCreator = false,
 ): TransitionResult {
-  if (!["moi", "dang", "duyet", "xong"].includes(to))
+  if (!["de_xuat", "moi", "dang", "duyet", "xong", "huy"].includes(to))
     return fail("Trạng thái việc không hợp lệ.");
   if (from === to) return fail("Việc đã ở trạng thái này.");
-  if (role === "truongphong") return okResult;
-  if (!isAssigneeOrCreator)
-    return fail("Chỉ người được giao, người tạo việc hoặc trưởng phòng mới chuyển được trạng thái.");
+  if (from === "huy") return fail("Việc đã bị từ chối là trạng thái cuối.");
+  if (role === "truongphong") {
+    const allowedTp: Record<string, string[]> = {
+      de_xuat: ["moi", "huy"],
+      moi: ["dang", "xong"],
+      dang: ["duyet", "xong"],
+      duyet: ["xong", "dang"],
+      xong: ["dang"],
+      huy: [],
+    };
+    if ((allowedTp[from] ?? []).includes(to)) return okResult;
+    return fail("Bước chuyển trạng thái việc này không hợp lệ.");
+  }
+  // Người đề xuất chỉ rút lại đề xuất khi chưa được duyệt giao.
+  if (from === "de_xuat" && to === "huy" && isCreator) return okResult;
+  if (from === "de_xuat")
+    return fail("Việc đang chờ trưởng phòng duyệt giao, chưa ai phải làm.");
+  if (!isAssignee)
+    return fail("Chỉ người được giao hoặc trưởng phòng mới chuyển được trạng thái.");
   const allowed: Record<string, string[]> = {
     moi: ["dang"],
     dang: ["duyet"],
@@ -427,22 +448,37 @@ export function validateTaskTransition(
   if (from === "xong") return fail("Chỉ trưởng phòng mới mở lại việc đã hoàn thành.");
   return fail("Bước chuyển trạng thái này không hợp lệ.");
 }
-
 export function validateContentTransition(
   from: string,
   to: string,
   role: string,
   isOwner: boolean,
   policyChecked: boolean,
+  isCreator = false,
 ): TransitionResult {
-  if (!["y", "lam", "duyet", "dang"].includes(to))
+  if (!["de_xuat", "y", "lam", "duyet", "dang", "huy"].includes(to))
     return fail("Trạng thái bài không hợp lệ.");
   if (from === to) return fail("Bài đã ở trạng thái này.");
+  if (from === "huy") return fail("Bài đã bị từ chối là trạng thái cuối.");
   if ((to === "duyet" || to === "dang") && !policyChecked)
     return fail("Chưa soát đủ danh sách quy định nên chưa gửi duyệt hoặc đăng được.");
-  if (role === "truongphong") return okResult;
+  if (role === "truongphong") {
+    const allowedTp: Record<string, string[]> = {
+      de_xuat: ["y", "huy"],
+      y: ["lam"],
+      lam: ["duyet", "y", "dang"],
+      duyet: ["dang", "lam"],
+      dang: ["lam"],
+      huy: [],
+    };
+    if ((allowedTp[from] ?? []).includes(to)) return okResult;
+    return fail("Bước chuyển trạng thái bài này không hợp lệ.");
+  }
+  if (from === "de_xuat" && to === "huy" && isCreator) return okResult;
+  if (from === "de_xuat")
+    return fail("Bài đang chờ trưởng phòng duyệt giao, chưa ai phải làm.");
   if (!isOwner)
-    return fail("Chỉ người làm bài, người tạo bài hoặc trưởng phòng mới chuyển được trạng thái.");
+    return fail("Chỉ người làm bài hoặc trưởng phòng mới chuyển được trạng thái.");
   const allowed: Record<string, string[]> = {
     y: ["lam"],
     lam: ["duyet", "y"],
@@ -452,6 +488,10 @@ export function validateContentTransition(
   if ((allowed[from] ?? []).includes(to)) return okResult;
   if (to === "dang") return fail("Chỉ trưởng phòng mới duyệt đăng bài.");
   return fail("Bước chuyển trạng thái này không hợp lệ.");
+}
+
+export function policyReady(checked: number, total: number): boolean {
+  return total > 0 && checked >= total;
 }
 
 export function validateProposalTransition(
@@ -467,31 +507,31 @@ export function validateProposalTransition(
     return fail("Không duyệt tờ trình bắt buộc ghi chú lý do.");
   if (role === "truongphong") {
     const allowedTp: Record<string, string[]> = {
-      soan: ["cho_truong_phong"],
+      // Trưởng phòng soạn thì trình thẳng lên cấp trên, không chờ chính mình.
+      // Tờ trình của nhân viên còn đang soạn thì chờ nhân viên gửi.
+      soan: isAuthor ? ["da_trinh"] : [],
       cho_truong_phong: ["da_trinh", "da_duyet", "khong_duyet", "soan"],
       da_trinh: ["da_duyet", "khong_duyet"],
       khong_duyet: ["soan"],
       da_duyet: [],
     };
     if ((allowedTp[from] ?? []).includes(to)) return okResult;
+    if (from === "soan" && !isAuthor)
+      return fail("Tờ trình đang soạn, hãy chờ người soạn gửi trưởng phòng.");
     return fail("Bước chuyển trạng thái tờ trình này không hợp lệ.");
   }
   if (!isAuthor) return fail("Chỉ người soạn tờ trình hoặc trưởng phòng mới làm bước này.");
   const allowedAuthor: Record<string, string[]> = {
     soan: ["cho_truong_phong"],
     khong_duyet: ["soan"],
-    cho_truong_phong: [],
+    // Rút lại để sửa khi còn chờ trưởng phòng.
+    cho_truong_phong: ["soan"],
     da_trinh: [],
     da_duyet: [],
   };
   if ((allowedAuthor[from] ?? []).includes(to)) return okResult;
   return fail("Bước này do trưởng phòng thực hiện.");
 }
-
-export function policyReady(checked: number, total: number): boolean {
-  return total > 0 && checked >= total;
-}
-
 export function validateDailyCumulative(
   input: { leads: number; visits: number; deals: number },
   others: { leads: number; visits: number; deals: number },

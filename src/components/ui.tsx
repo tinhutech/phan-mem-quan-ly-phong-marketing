@@ -14,7 +14,7 @@ export function Badge({
 
 export function statusTone(status: string): "accent" | "ok" | "warn" | "danger" | "muted" {
   if (["xong", "da_duyet", "dang"].includes(status)) return "ok";
-  if (["duyet", "cho_truong_phong", "da_trinh", "tam", "cho", "chuanbi"].includes(status)) return "warn";
+  if (["de_xuat", "duyet", "cho_truong_phong", "da_trinh", "tam", "cho", "chuanbi"].includes(status)) return "warn";
   if (["huy", "khong_duyet"].includes(status)) return "danger";
   if (["y", "soan", "moi"].includes(status)) return "muted";
   return "accent"; // dang làm, đang chạy, đang diễn ra...

@@ -379,7 +379,7 @@ const EXPECTED_PERMISSIONS: Record<string, string[]> = {
   toTrinhKetQua: ["truongphong"],
   nhatKy: ["truongphong"],
   danhMuc: ["truongphong"],
-  baoCao: [...ROLES],
+  baoCao: ["truongphong", "tonghop"],
 };
 
 describe("can — ma trận quyền 7 vai trò x 18 action", () => {
@@ -438,17 +438,23 @@ describe("validateTaskTransition", () => {
     }
   });
 
-  it("trưởng phòng: mọi bước khác nhau đều được", () => {
-    const states = ["moi", "dang", "duyet", "xong"];
-    for (const from of states) {
-      for (const to of states) {
-        if (from === to) continue;
-        expect(
-          validateTaskTransition(from, to, "truongphong", false).ok,
-          `${from}->${to}`,
-        ).toBe(true);
-      }
-    }
+  it("trưởng phòng: duyệt giao, duyệt xong, trả lại, mở lại được; bước nhảy cóc bị chặn", () => {
+    expect(validateTaskTransition("de_xuat", "moi", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("de_xuat", "huy", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("moi", "dang", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("dang", "xong", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("duyet", "xong", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("duyet", "dang", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("xong", "dang", "truongphong", false).ok).toBe(true);
+    expect(validateTaskTransition("moi", "duyet", "truongphong", false).ok).toBe(false);
+    expect(validateTaskTransition("de_xuat", "dang", "truongphong", false).ok).toBe(false);
+    expect(validateTaskTransition("huy", "moi", "truongphong", false).ok).toBe(false);
+  });
+
+  it("đề xuất giao việc: người đề xuất chỉ rút lại, người được giao chưa làm được", () => {
+    expect(validateTaskTransition("de_xuat", "huy", "digital", false, true).ok).toBe(true);
+    expect(validateTaskTransition("de_xuat", "moi", "digital", false, true).ok).toBe(false);
+    expect(validateTaskTransition("de_xuat", "dang", "noidung", true, false).ok).toBe(false);
   });
 
   it("from == to -> không ok, kể cả trưởng phòng", () => {
@@ -500,6 +506,17 @@ describe("validateContentTransition", () => {
 /* ------------------------------------------------------------------ */
 
 describe("validateProposalTransition", () => {
+  it("trưởng phòng soạn thì trình thẳng, không chờ chính mình", () => {
+    expect(validateProposalTransition("soan", "da_trinh", "truongphong", true).ok).toBe(true);
+    expect(validateProposalTransition("soan", "cho_truong_phong", "truongphong", true).ok).toBe(false);
+    expect(validateProposalTransition("soan", "da_trinh", "truongphong", false).ok).toBe(false);
+  });
+
+  it("tác giả rút lại tờ trình đang chờ trưởng phòng để sửa", () => {
+    expect(validateProposalTransition("cho_truong_phong", "soan", "tonghop", true).ok).toBe(true);
+    expect(validateProposalTransition("da_trinh", "soan", "tonghop", true).ok).toBe(false);
+  });
+
   it("tác giả: soan->cho_truong_phong, khong_duyet->soan được", () => {
     expect(
       validateProposalTransition("soan", "cho_truong_phong", "tonghop", true).ok,

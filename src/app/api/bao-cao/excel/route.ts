@@ -74,6 +74,8 @@ export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Chưa đăng nhập.", { status: 401 });
   if (user.must_change_password) return new Response("Hãy đổi mật khẩu tạm trước.", { status: 403 });
+  if (user.role !== "truongphong" && user.role !== "tonghop")
+    return new Response("Báo cáo kỳ chỉ trưởng phòng và vị trí tổng hợp xem được.", { status: 403 });
   const url = new URL(request.url);
   const from = url.searchParams.get("tuNgay") ?? "";
   const to = url.searchParams.get("denNgay") ?? "";

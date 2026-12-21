@@ -50,11 +50,15 @@ cho bất kỳ hệ thống thật nào.
 
 ### Công việc và duyệt việc
 
-- Bảng công việc theo trạng thái: mới giao, đang làm, chờ duyệt, hoàn thành;
-  lọc theo dự án, người phụ trách, mức ưu tiên và hạn.
-- Giao việc, nhận việc, chuyển trạng thái theo luồng, bình luận trao đổi ngay
-  trong chi tiết việc.
-- Trưởng phòng duyệt việc; việc chưa đạt được trả lại kèm lý do.
+- Bảng công việc theo trạng thái: đề xuất giao việc, mới giao, đang làm, chờ
+  duyệt, hoàn thành; lọc theo dự án, người phụ trách, mức ưu tiên và hạn.
+  Nhân viên mặc định thấy việc của mình, trưởng phòng thấy toàn phòng.
+- Giao việc ngang cấp giữa các vị trí là đề xuất chờ trưởng phòng duyệt giao,
+  duyệt xong việc mới có hiệu lực. Tự giao cho mình hoặc giao cho vị trí của
+  mình thì có hiệu lực ngay. Nhận việc, chuyển trạng thái theo luồng, bình
+  luận trao đổi ngay trong chi tiết việc.
+- Trưởng phòng duyệt giao, duyệt hoàn thành, sửa và xóa việc; việc chưa đạt
+  được trả lại kèm lý do.
 - Gói việc mẫu: áp một bộ đầu việc có sẵn vào dự án để khỏi tạo tay từng việc.
 
 ### Lịch nội dung và soát quy định
@@ -84,8 +88,10 @@ cho bất kỳ hệ thống thật nào.
 
 ### Tờ trình
 
-- Soạn tờ trình, gửi trưởng phòng, trình lên cấp trên, ghi kết quả duyệt hoặc
-  không duyệt kèm lý do.
+- Nhân viên soạn tờ trình gửi trưởng phòng duyệt nội dung rồi trình lên cấp
+  trên; trưởng phòng soạn thì trình thẳng. Người soạn rút lại được khi còn
+  chờ trưởng phòng. Tờ trình đã trình hoặc đã duyệt là văn bản chốt, không
+  sửa được. Ghi kết quả duyệt hoặc không duyệt kèm lý do.
 - Sinh số hiệu tờ trình tự động, có trang in tờ trình theo mẫu.
 
 ### Moodboard (bảng cảm hứng)
@@ -96,7 +102,7 @@ cho bất kỳ hệ thống thật nào.
 ### Báo cáo kỳ và xuất Excel
 
 - Báo cáo tổng hợp theo kỳ: tiến độ việc, bài đăng, chi tiêu chiến dịch và ngân
-  sách dự án.
+  sách dự án. Chỉ trưởng phòng và vị trí tổng hợp xem được.
 - Xuất báo cáo ra tệp Excel để gửi hoặc lưu trữ.
 
 ### Thông báo, nhật ký và tìm kiếm
@@ -121,7 +127,8 @@ không chỉ ẩn nút trên giao diện. Bảng dưới đây tóm tắt ma tr�
 | Tạo dự án, sửa ngân sách | ✓ | | | | | ✓ | |
 | Ghi chi phí sự kiện | ✓ | | | | | ✓ | ✓ |
 | Quản lý bộ công cụ dự án | ✓ | | | | | ✓ | |
-| Tạo việc, xem báo cáo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Tạo việc | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Xem báo cáo kỳ | ✓ | | | | | ✓ | |
 | Duyệt việc, duyệt bài | ✓ | | | | | | |
 | Tạo việc từ gói việc mẫu | ✓ | | | | | ✓ | |
 | Sửa gói việc mẫu | ✓ | | | | | | |
@@ -310,7 +317,7 @@ Xem bảng bảy tài khoản demo và mật khẩu chung `Marketing@2026` ở m
 |---|---|
 | `pnpm dev` | Chạy bản phát triển ở http://localhost:3000 |
 | `pnpm build` rồi `pnpm start` | Chạy bản chính thức |
-| `pnpm test` | Chạy bộ kiểm thử đơn vị (Vitest, 73 kiểm thử) |
+| `pnpm test` | Chạy bộ kiểm thử đơn vị (Vitest, 76 kiểm thử) |
 | `pnpm lint` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
 | `pnpm reset` | Xóa dữ liệu local; lần chạy sau tự tạo lại dữ liệu mẫu |
 | `pnpm screenshots` | Chụp lại ảnh màn hình vào `screenshots/` (chương trình phải đang chạy) |
@@ -318,7 +325,7 @@ Xem bảng bảy tài khoản demo và mật khẩu chung `Marketing@2026` ở m
 
 ## Kiểm thử
 
-- **Kiểm thử đơn vị**: `pnpm test` chạy 73 kiểm thử Vitest cho các hàm thuần
+- **Kiểm thử đơn vị**: `pnpm test` chạy 76 kiểm thử Vitest cho các hàm thuần
   trong `src/lib/domain.ts` (định dạng và đọc tiền, ngày tháng, chỉ số chiến
   dịch, phân tích CSV, ma trận quyền, luồng trạng thái việc/bài/tờ trình).
 - **Kiểm tra kiểu**: `pnpm lint` chạy TypeScript ở chế độ chỉ kiểm tra, không
@@ -388,7 +395,16 @@ Tối ưu thao tác trên PC:
   phẳng, bỏ hiệu ứng chuyển màu và bóng mềm, bo góc nhỏ lại, nhãn trạng thái
   vuông vức, tiêu đề mục in hoa nhỏ kèm đường kẻ, bảng bỏ sọc xen kẽ.
 
-Kiểm thử đơn vị 73/73, bản dựng sạch, các điểm trên đã kiểm chứng bằng chạy
+Chuẩn hóa luồng nghiệp vụ thống nhất toàn hệ thống theo nguyên tắc: tự làm
+việc của mình không cần xin phép; động vào người khác, động vào tiền hoặc đưa
+ra bên ngoài thì qua trưởng phòng. Giao việc và giao bài ngang cấp là đề xuất
+chờ trưởng phòng duyệt giao; trang Công việc mặc định việc của tôi theo vị
+trí; tờ trình trưởng phòng soạn thì trình thẳng lên cấp trên, đã duyệt không
+sửa được, người soạn rút lại được khi còn chờ; bỏ quyền chuyển trạng thái của
+người tạo việc, trưởng phòng sửa được việc; báo cáo kỳ giới hạn trưởng phòng
+và tổng hợp; nhân bản bài thì người nhân bản là người làm bài mới.
+
+Kiểm thử đơn vị 76/76, bản dựng sạch, các điểm trên đã kiểm chứng bằng chạy
 thật trên trình duyệt.
 
 ## Hạn chế đã biết

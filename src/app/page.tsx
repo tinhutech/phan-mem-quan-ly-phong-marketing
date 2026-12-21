@@ -38,16 +38,19 @@ export default async function TongQuanPage({
   const isTp = user.role === "truongphong";
 
   const myTasks = count(
-    "SELECT COUNT(*) c FROM tasks WHERE status <> 'xong' AND (assignee_id = ? OR (assignee_id IS NULL AND assignee_role = ?))",
+    "SELECT COUNT(*) c FROM tasks WHERE status IN ('moi','dang','duyet') AND (assignee_id = ? OR (assignee_id IS NULL AND assignee_role = ?))",
     user.id, user.role,
   );
   const overdue = count(
-    "SELECT COUNT(*) c FROM tasks WHERE status <> 'xong' AND due_date < ?", today,
+    "SELECT COUNT(*) c FROM tasks WHERE status IN ('moi','dang','duyet') AND due_date < ?", today,
   );
   const myOverdue = count(
-    "SELECT COUNT(*) c FROM tasks WHERE status <> 'xong' AND due_date < ? AND (assignee_id = ? OR (assignee_id IS NULL AND assignee_role = ?))",
+    "SELECT COUNT(*) c FROM tasks WHERE status IN ('moi','dang','duyet') AND due_date < ? AND (assignee_id = ? OR (assignee_id IS NULL AND assignee_role = ?))",
     today, user.id, user.role,
   );
+  const waitAssign = count(
+    "SELECT COUNT(*) c FROM tasks WHERE status = 'de_xuat'",
+  ) + count("SELECT COUNT(*) c FROM content_items WHERE status = 'de_xuat'");
   const waitTasks = count("SELECT COUNT(*) c FROM tasks WHERE status = 'duyet'");
   const waitContent = count("SELECT COUNT(*) c FROM content_items WHERE status = 'duyet'");
   const waitProposals = count(
@@ -128,17 +131,18 @@ export default async function TongQuanPage({
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
         {isTp ? (
           <>
-            <StatCard label="Việc chờ duyệt" value={waitTasks} href="/viec?trangThai=duyet" tone={waitTasks ? "warn" : undefined} />
+            <StatCard label="Đề xuất chờ duyệt giao" value={waitAssign} href="/viec?trangThai=de_xuat&phamVi=tatca" tone={waitAssign ? "warn" : undefined} />
+            <StatCard label="Việc chờ duyệt" value={waitTasks} href="/viec?trangThai=duyet&phamVi=tatca" tone={waitTasks ? "warn" : undefined} />
             <StatCard label="Bài chờ duyệt" value={waitContent} href="/noi-dung?trangThai=duyet" tone={waitContent ? "warn" : undefined} />
             <StatCard label="Tờ trình đang chờ" value={waitProposals} href="/to-trinh" tone={waitProposals ? "warn" : undefined} />
-            <StatCard label="Việc quá hạn cả phòng" value={overdue} href="/viec?quaHan=1" tone={overdue ? "danger" : undefined} />
+            <StatCard label="Việc quá hạn cả phòng" value={overdue} href="/viec?quaHan=1&phamVi=tatca" tone={overdue ? "danger" : undefined} />
             <StatCard label="Chiến dịch đang chạy" value={runningCampaigns} href="/chien-dich" />
             <StatCard label="Sự kiện 30 ngày tới" value={upcomingEvents} href="/su-kien" />
           </>
         ) : (
           <>
-            <StatCard label="Việc của tôi chưa xong" value={myTasks} href="/viec?cuaToi=1" />
-            <StatCard label="Việc của tôi quá hạn" value={myOverdue} href="/viec?cuaToi=1&quaHan=1" tone={myOverdue ? "danger" : undefined} />
+            <StatCard label="Việc của tôi chưa xong" value={myTasks} href="/viec?phamVi=toi" />
+            <StatCard label="Việc của tôi quá hạn" value={myOverdue} href="/viec?phamVi=toi&quaHan=1" tone={myOverdue ? "danger" : undefined} />
             {user.role === "digital" ? (
               <StatCard label="Chiến dịch chưa nhập số liệu hôm qua" value={missingDaily} href="/chien-dich" tone={missingDaily ? "warn" : undefined} />
             ) : null}

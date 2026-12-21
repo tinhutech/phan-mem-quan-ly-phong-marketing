@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 interface TaskRow {
   id: string; title: string; project_id: string | null; type_code: string;
   assignee_role: string; assignee_id: string | null; status: string;
-  priority: number; due_date: string | null;
+  priority: number; due_date: string | null; created_by: string;
 }
 
 export default async function ViecPage({
@@ -30,12 +30,16 @@ export default async function ViecPage({
   const fRole = sp(params, "viTri");
   const fPriority = sp(params, "mucGap");
   const fStatus = sp(params, "trangThai");
-  const mine = sp(params, "cuaToi") === "1";
+  // Mặc định: nhân viên thấy việc của mình, trưởng phòng thấy toàn phòng.
+  const scopeParam = sp(params, "phamVi");
+  const mine = scopeParam
+    ? scopeParam === "toi"
+    : sp(params, "cuaToi") === "1" || user.role !== "truongphong";
   const overdueOnly = sp(params, "quaHan") === "1";
   const today = todayIso();
 
   let tasks = all<TaskRow>(
-    `SELECT id, title, project_id, type_code, assignee_role, assignee_id, status, priority, due_date
+    `SELECT id, title, project_id, type_code, assignee_role, assignee_id, status, priority, due_date, created_by
      FROM tasks
      WHERE (? = '' OR project_id = ?) AND (? = '' OR assignee_role = ?)
        AND (? = '' OR priority = CAST(? AS INTEGER)) AND (? = '' OR status = ?)
@@ -44,7 +48,10 @@ export default async function ViecPage({
   );
   if (mine) {
     tasks = tasks.filter(
-      (t) => t.assignee_id === user.id || (!t.assignee_id && t.assignee_role === user.role),
+      (t) =>
+        (t.assignee_id === user.id && t.status !== "de_xuat") ||
+        (!t.assignee_id && t.assignee_role === user.role && t.status === "moi") ||
+        (t.created_by === user.id && t.status === "de_xuat"),
     );
   }
   if (overdueOnly) {
@@ -60,7 +67,7 @@ export default async function ViecPage({
   function TaskCard({ t }: { t: TaskRow }) {
     const overdue = t.status !== "xong" && t.due_date && t.due_date < today;
     const soon = t.status !== "xong" && t.due_date && diffDays(today, t.due_date) <= 1 && !overdue;
-    const canClaim = !t.assignee_id && (user.role === t.assignee_role || user.role === "truongphong");
+    const canClaim = t.status === "moi" && !t.assignee_id && (user.role === t.assignee_role || user.role === "truongphong");
     return (
       <article
         className="card"
@@ -98,7 +105,13 @@ export default async function ViecPage({
 
   return (
     <Shell user={user} active="/viec">
-      <PageHeader title="Công việc" subtitle="Việc giao cho một người hoặc cho cả vị trí. Chỉ trưởng phòng duyệt hoàn thành.">
+      <PageHeader title="Công việc" subtitle="Giao việc ngang cấp là đề xuất chờ trưởng phòng duyệt giao. Chỉ trưởng phòng duyệt hoàn thành.">
+        <Link className="btn" href={`/viec?xem=${view}&phamVi=toi`} style={mine ? { background: "var(--accent-soft)", fontWeight: 600 } : undefined}>
+          Việc của tôi
+        </Link>
+        <Link className="btn" href={`/viec?xem=${view}&phamVi=tatca`} style={!mine ? { background: "var(--accent-soft)", fontWeight: 600 } : undefined}>
+          Toàn phòng
+        </Link>
         <Link className="btn" href="/viec?xem=bang" style={view === "bang" ? { background: "var(--accent-soft)", fontWeight: 600 } : undefined}>
           Bảng cột
         </Link>
@@ -164,6 +177,10 @@ export default async function ViecPage({
               <label className="label" htmlFor="yeuCau">Yêu cầu công việc</label>
               <textarea id="yeuCau" name="yeuCau" rows={3} className="input" />
             </div>
+            <p className="small muted">
+              Tự giao cho mình hoặc giao cho vị trí của mình thì việc có hiệu lực ngay.
+              Giao cho người khác hoặc vị trí khác là đề xuất chờ trưởng phòng duyệt giao.
+            </p>
             <button type="submit" className="btn btn-primary">Tạo công việc</button>
           </form>
         </details>
@@ -201,6 +218,7 @@ export default async function ViecPage({
 
       <form method="get" className="card" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end", marginBottom: 16 }}>
         <input type="hidden" name="xem" value={view} />
+        <input type="hidden" name="phamVi" value={mine ? "toi" : "tatca"} />
         <FilterSelect id="loc-du-an" name="duAn" label="Dự án" value={fProject}
           options={[["", "Tất cả dự án"], ...projects.map((p) => [p.id, p.name] as [string, string])]} />
         <FilterSelect id="loc-vi-tri" name="viTri" label="Vị trí" value={fRole}
@@ -209,9 +227,6 @@ export default async function ViecPage({
           options={[["", "Mọi mức"], ...Object.entries(PRIORITY_LABELS)]} />
         <FilterSelect id="loc-trang-thai" name="trangThai" label="Trạng thái" value={fStatus}
           options={[["", "Mọi trạng thái"], ...Object.entries(TASK_STATUS_LABELS)]} />
-        <label style={{ display: "flex", gap: 6, alignItems: "center", paddingBottom: 8 }}>
-          <input type="checkbox" name="cuaToi" value="1" defaultChecked={mine} /> Chỉ việc của tôi
-        </label>
         <label style={{ display: "flex", gap: 6, alignItems: "center", paddingBottom: 8 }}>
           <input type="checkbox" name="quaHan" value="1" defaultChecked={overdueOnly} /> Chỉ việc quá hạn
         </label>
@@ -242,8 +257,8 @@ export default async function ViecPage({
           </table>
         </section>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(min(260px, 100%), 1fr))", gap: 16, overflowX: "auto" }}>
-          {Object.entries(TASK_STATUS_LABELS).map(([status, label]) => {
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(min(240px, 100%), 1fr))", gap: 16, overflowX: "auto" }}>
+          {Object.entries(TASK_STATUS_LABELS).filter(([status]) => status !== "huy").map(([status, label]) => {
             const column = tasks.filter((t) => t.status === status);
             return (
               <section key={status} aria-label={label}>
@@ -281,12 +296,16 @@ function FilterSelect({
 export function TaskMoveButtons({
   t, userId, role, back,
 }: {
-  t: { id: string; status: string; assignee_id: string | null; assignee_role: string };
+  t: { id: string; status: string; assignee_id: string | null; assignee_role: string; created_by?: string };
   userId: string; role: string; back: string;
 }) {
   const related = t.assignee_id === userId || (!t.assignee_id && t.assignee_role === role);
   const buttons: Array<[string, string]> = [];
-  if (role === "truongphong") {
+  if (t.status === "de_xuat" && role === "truongphong") {
+    buttons.push(["moi", "Duyệt giao"]);
+  } else if (t.status === "de_xuat" && t.created_by === userId) {
+    buttons.push(["huy", "Rút đề xuất"]);
+  } else if (role === "truongphong") {
     if (t.status === "moi") buttons.push(["dang", "Bắt đầu"]);
     if (t.status === "dang") buttons.push(["duyet", "Gửi duyệt"], ["xong", "Duyệt xong"]);
     if (t.status === "duyet") buttons.push(["xong", "Duyệt xong"]);
@@ -308,6 +327,21 @@ export function TaskMoveButtons({
           </button>
         </form>
       ))}
+      {role === "truongphong" && t.status === "de_xuat" ? (
+        <details className="create-box">
+          <summary className="btn btn-sm btn-danger">Từ chối</summary>
+          <form action={chuyenTrangThaiViec} className="card" style={{ marginTop: 8, width: 300 }}>
+            <Ve path={back} />
+            <input type="hidden" name="viecId" value={t.id} />
+            <input type="hidden" name="trangThaiMoi" value="huy" />
+            <div className="field">
+              <label className="label">Lý do từ chối (bắt buộc)</label>
+              <textarea name="lyDo" required rows={2} className="input" />
+            </div>
+            <button type="submit" className="btn btn-sm btn-danger">Từ chối đề xuất</button>
+          </form>
+        </details>
+      ) : null}
       {role === "truongphong" && t.status === "duyet" ? (
         <details className="create-box">
           <summary className="btn btn-sm btn-danger">Trả lại</summary>

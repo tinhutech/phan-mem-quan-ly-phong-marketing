@@ -99,6 +99,27 @@ export default async function ChiTietBaiPage({
 
           <h2 className="section-title" style={{ marginTop: 24 }}>Chuyển trạng thái bài</h2>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {item.status === "de_xuat" && user.role === "truongphong" ? (
+              <>
+                <MoveForm id={id} to="y" label="Duyệt giao bài" back={back} primary />
+                <details className="create-box">
+                  <summary className="btn btn-danger">Từ chối</summary>
+                  <form action={chuyenTrangThaiBai} className="card" style={{ marginTop: 8, width: 320 }}>
+                    <Ve path={back} />
+                    <input type="hidden" name="baiId" value={id} />
+                    <input type="hidden" name="trangThaiMoi" value="huy" />
+                    <div className="field">
+                      <label className="label">Lý do từ chối (bắt buộc)</label>
+                      <textarea name="lyDo" required rows={2} className="input" />
+                    </div>
+                    <button type="submit" className="btn btn-danger">Từ chối đề xuất</button>
+                  </form>
+                </details>
+              </>
+            ) : null}
+            {item.status === "de_xuat" && item.created_by === user.id && user.role !== "truongphong" ? (
+              <MoveForm id={id} to="huy" label="Rút đề xuất" back={back} />
+            ) : null}
             {item.status === "y" && canEdit ? (
               <MoveForm id={id} to="lam" label="Bắt đầu làm" back={back} />
             ) : null}

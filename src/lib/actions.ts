@@ -416,17 +416,35 @@ export async function taoViec(fd: FormData) {
   if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   if (assigneeId && !exists("users", assigneeId)) fail(back, "Không tìm thấy người nhận việc.");
   if (str(fd, "moodboardId") && !exists("moodboards", str(fd, "moodboardId"))) fail(back, "Không tìm thấy moodboard.");
+  // Giao ngang cấp là đề xuất chờ trưởng phòng duyệt giao. Tự giao cho mình,
+  // giao cho vị trí của mình chưa gắn người, trưởng phòng và tổng hợp giao
+  // việc vận hành thì có hiệu lực ngay.
+  const direct =
+    user.role === "truongphong" ||
+    user.role === "tonghop" ||
+    assigneeId === user.id ||
+    (!assigneeId && role === user.role);
+  const status = direct ? "moi" : "de_xuat";
   const id = newId();
   const ts = nowIso();
   run(
     `INSERT INTO tasks (id, project_id, title, type_code, note, assignee_role, assignee_id, status, priority, due_date, moodboard_id, created_by, created_at, updated_at)
-     VALUES (?,?,?,?,?,?,?,'moi',?,?,?,?,?,?)`,
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, str(fd, "duAnId") || null, title, str(fd, "loaiViec") || "khac",
-    str(fd, "yeuCau"), role, assigneeId, [1, 2, 3].includes(int(fd, "mucGap")) ? int(fd, "mucGap") : 2,
+    str(fd, "yeuCau"), role, assigneeId, status, [1, 2, 3].includes(int(fd, "mucGap")) ? int(fd, "mucGap") : 2,
     str(fd, "han") || addDays(todayIso(), 3), str(fd, "moodboardId") || null, user.id, ts, ts,
   );
   logActivity(user.id, "task", id, str(fd, "duAnId") || null, "create_task",
-    `${user.full_name} tạo việc: ${title}.`);
+    direct
+      ? `${user.full_name} tạo việc: ${title}.`
+      : `${user.full_name} đề xuất giao việc cho ${ROLE_LABELS[role]}: ${title}.`);
+  if (!direct) {
+    notifyRole("truongphong", user.id, "task",
+      `Đề xuất giao việc chờ duyệt: ${title}`,
+      `${user.full_name} đề xuất giao cho ${ROLE_LABELS[role]}.`,
+      `/viec/${id}`, "task", id);
+    done(back, `Đã gửi đề xuất giao việc: ${title}. Trưởng phòng duyệt giao thì việc mới có hiệu lực.`);
+  }
   if (assigneeId) {
     notify(assigneeId, user.id, "task", `Bạn có việc mới: ${title}`, "", `/viec/${id}`, "task", id);
   } else {
@@ -439,11 +457,13 @@ export async function taoViec(fd: FormData) {
 export async function nhanViec(fd: FormData) {
   const user = await requireActionUser(fd);
   const back = ve(fd, "/viec");
-  const task = one<{ title: string; assignee_role: string; assignee_id: string | null; created_by: string; project_id: string | null }>(
-    "SELECT title, assignee_role, assignee_id, created_by, project_id FROM tasks WHERE id = ?",
+  const task = one<{ title: string; assignee_role: string; assignee_id: string | null; created_by: string; project_id: string | null; status: string }>(
+    "SELECT title, assignee_role, assignee_id, created_by, project_id, status FROM tasks WHERE id = ?",
     str(fd, "viecId"),
   );
   if (!task) fail(back, "Không tìm thấy công việc.");
+  if (task.status === "de_xuat")
+    fail(back, "Việc đang chờ trưởng phòng duyệt giao, chưa nhận được.");
   if (task.assignee_id) fail(back, "Việc này đã có người nhận.");
   if (user.role !== "truongphong" && user.role !== task.assignee_role) {
     fail(back, "Việc này giao cho vị trí khác, bạn không nhận được.");
@@ -471,14 +491,18 @@ export async function chuyenTrangThaiViec(fd: FormData) {
     taskId,
   );
   if (!task) fail(back, "Không tìm thấy công việc.");
-  const related =
+  const isAssignee =
     task.assignee_id === user.id ||
-    task.created_by === user.id ||
     (!task.assignee_id && task.assignee_role === user.role);
-  const check = validateTaskTransition(task.status, to, user.role, related);
+  const check = validateTaskTransition(
+    task.status, to, user.role, isAssignee, task.created_by === user.id,
+  );
   if (!check.ok) fail(back, check.message);
   if (user.role === "truongphong" && task.status === "duyet" && to === "dang" && !reason) {
     fail(back, "Trả lại việc bắt buộc ghi lý do.");
+  }
+  if (user.role === "truongphong" && task.status === "de_xuat" && to === "huy" && !reason) {
+    fail(back, "Từ chối đề xuất giao việc bắt buộc ghi lý do.");
   }
   const ts = nowIso();
   const sets: string[] = ["status = ?", "updated_at = ?"];
@@ -490,7 +514,7 @@ export async function chuyenTrangThaiViec(fd: FormData) {
     params.push(user.id, ts, ts);
   }
   if (task.status === "xong" && to === "dang") { sets.push("completed_at = NULL"); }
-  if (!task.assignee_id && related && user.role !== "truongphong") {
+  if (!task.assignee_id && isAssignee && user.role !== "truongphong" && to === "dang") {
     sets.push("assignee_id = ?"); params.push(user.id);
   }
   params.push(taskId);
@@ -501,7 +525,18 @@ export async function chuyenTrangThaiViec(fd: FormData) {
   }
   logActivity(user.id, "task", taskId, task.project_id, "task_status",
     `${user.full_name} chuyển việc "${task.title}" sang ${TASK_STATUS_LABELS[to] ?? to}.`);
-  if (to === "duyet") {
+  if (task.status === "de_xuat" && to === "moi") {
+    notify(task.assignee_id, user.id, "task", `Bạn có việc mới: ${task.title}`, "", `/viec/${taskId}`, "task", taskId);
+    if (!task.assignee_id) {
+      notifyRole(task.assignee_role, user.id, "task",
+        `Có việc mới cho ${ROLE_LABELS[task.assignee_role]}: ${task.title}`, "", `/viec/${taskId}`, "task", taskId);
+    }
+    notify(task.created_by, user.id, "task",
+      `Đề xuất giao việc đã được duyệt: ${task.title}`, "", `/viec/${taskId}`, "task", taskId);
+  } else if (task.status === "de_xuat" && to === "huy" && user.role === "truongphong") {
+    notify(task.created_by, user.id, "task",
+      `Đề xuất giao việc bị từ chối: ${task.title}`, reason, `/viec/${taskId}`, "task", taskId);
+  } else if (to === "duyet") {
     notifyRole("truongphong", user.id, "task", `Việc chờ duyệt: ${task.title}`, "", `/viec/${taskId}`, "task", taskId);
   } else if (to === "xong") {
     notify(task.assignee_id, user.id, "task", `Việc đã được duyệt: ${task.title}`, "", `/viec/${taskId}`, "task", taskId);
@@ -519,6 +554,37 @@ export async function xoaViec(fd: FormData) {
   run("DELETE FROM comments WHERE entity_type = 'task' AND entity_id = ?", str(fd, "viecId"));
   run("DELETE FROM tasks WHERE id = ?", str(fd, "viecId"));
   done(back, "Đã xóa công việc.");
+}
+
+export async function suaViec(fd: FormData) {
+  const user = await requireActionUser(fd);
+  const back = ve(fd, "/viec");
+  guard(user, "duyetViec", back);
+  const taskId = str(fd, "viecId");
+  const task = one<{ title: string; status: string; project_id: string | null }>(
+    "SELECT title, status, project_id FROM tasks WHERE id = ?", taskId,
+  );
+  if (!task) fail(back, "Không tìm thấy công việc.");
+  if (task.status === "xong" || task.status === "huy")
+    fail(back, "Việc đã hoàn thành hoặc đã từ chối thì không sửa được.");
+  const title = str(fd, "tieuDe") || task.title;
+  const role = str(fd, "vaiTroNhan");
+  if (!ROLE_LABELS[role]) fail(back, "Vị trí nhận việc không hợp lệ.");
+  const assigneeId = str(fd, "nguoiNhan") || null;
+  if (assigneeId && !exists("users", assigneeId)) fail(back, "Không tìm thấy người nhận việc.");
+  run(
+    `UPDATE tasks SET title = ?, note = ?, assignee_role = ?, assignee_id = ?,
+     priority = ?, due_date = ?, updated_at = ? WHERE id = ?`,
+    title, str(fd, "yeuCau"), role, assigneeId,
+    [1, 2, 3].includes(int(fd, "mucGap")) ? int(fd, "mucGap") : 2,
+    str(fd, "han") || null, nowIso(), taskId,
+  );
+  logActivity(user.id, "task", taskId, task.project_id, "update_task",
+    `${user.full_name} sửa việc: ${title}.`);
+  if (assigneeId) {
+    notify(assigneeId, user.id, "task", `Việc được cập nhật: ${title}`, "", `/viec/${taskId}`, "task", taskId);
+  }
+  done(back, `Đã lưu việc: ${title}.`);
 }
 
 export async function binhLuan(fd: FormData) {
@@ -605,6 +671,9 @@ export async function taoBai(fd: FormData) {
   if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   if (str(fd, "nguoiLam") && !exists("users", str(fd, "nguoiLam"))) fail(back, "Không tìm thấy người làm bài.");
   if (str(fd, "moodboardId") && !exists("moodboards", str(fd, "moodboardId"))) fail(back, "Không tìm thấy moodboard.");
+  const ownerId = str(fd, "nguoiLam") || user.id;
+  // Tạo bài cho người khác là đề xuất chờ trưởng phòng duyệt giao.
+  const proposal = user.role !== "truongphong" && ownerId !== user.id;
   const id = newId();
   const ts = nowIso();
   run(
@@ -612,15 +681,22 @@ export async function taoBai(fd: FormData) {
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, str(fd, "duAnId") || null, title, str(fd, "dangBai") || "baiviet",
     str(fd, "kenh") || "facebook", str(fd, "ngayDang") || addDays(todayIso(), 3),
-    ROLE_LABELS[str(fd, "vaiTroLam")] ? str(fd, "vaiTroLam") : user.role, str(fd, "nguoiLam") || user.id,
-    "y", str(fd, "yeuCau"), str(fd, "noiDungBai"), str(fd, "moodboardId") || null,
-    user.id, ts, ts,
+    ROLE_LABELS[str(fd, "vaiTroLam")] ? str(fd, "vaiTroLam") : user.role, ownerId,
+    proposal ? "de_xuat" : "y", str(fd, "yeuCau"), str(fd, "noiDungBai"),
+    str(fd, "moodboardId") || null, user.id, ts, ts,
   );
   for (const item of catalog("policy_check")) {
     run("INSERT INTO content_checks (content_id, code) VALUES (?,?)", id, item.code);
   }
   logActivity(user.id, "content", id, str(fd, "duAnId") || null, "create_content",
-    `${user.full_name} tạo bài: ${title}.`);
+    proposal
+      ? `${user.full_name} đề xuất giao bài: ${title}.`
+      : `${user.full_name} tạo bài: ${title}.`);
+  if (proposal) {
+    notifyRole("truongphong", user.id, "content",
+      `Đề xuất giao bài chờ duyệt: ${title}`, "", `/noi-dung/${id}`, "content", id);
+    done(`/noi-dung/${id}`, `Đã gửi đề xuất giao bài: ${title}. Trưởng phòng duyệt giao thì bài mới có hiệu lực.`);
+  }
   done(`/noi-dung/${id}`, `Đã tạo bài: ${title}. Hãy soát quy định trước khi gửi duyệt.`);
 }
 
@@ -703,11 +779,16 @@ export async function chuyenTrangThaiBai(fd: FormData) {
     id,
   );
   if (!item) fail(back, "Không tìm thấy bài đăng.");
-  const isOwner = item.owner_id === user.id || item.created_by === user.id;
-  const check = validateContentTransition(item.status, to, user.role, isOwner, Boolean(item.policy_checked));
+  const check = validateContentTransition(
+    item.status, to, user.role, item.owner_id === user.id,
+    Boolean(item.policy_checked), item.created_by === user.id,
+  );
   if (!check.ok) fail(back, check.message);
   if (user.role === "truongphong" && item.status === "duyet" && to === "lam" && !reason) {
     fail(back, "Trả lại bài bắt buộc ghi lý do.");
+  }
+  if (user.role === "truongphong" && item.status === "de_xuat" && to === "huy" && !reason) {
+    fail(back, "Từ chối đề xuất giao bài bắt buộc ghi lý do.");
   }
   const ts = nowIso();
   if (to === "dang") {
@@ -726,7 +807,14 @@ export async function chuyenTrangThaiBai(fd: FormData) {
   }
   logActivity(user.id, "content", id, item.project_id, "content_status",
     `${user.full_name} chuyển bài "${item.title}" sang ${CONTENT_STATUS_LABELS[to] ?? to}.`);
-  if (to === "duyet") {
+  if (item.status === "de_xuat" && to === "y") {
+    notify(item.owner_id, user.id, "content", `Bạn được giao bài: ${item.title}`, "", `/noi-dung/${id}`, "content", id);
+    notify(item.created_by, user.id, "content",
+      `Đề xuất giao bài đã được duyệt: ${item.title}`, "", `/noi-dung/${id}`, "content", id);
+  } else if (item.status === "de_xuat" && to === "huy" && user.role === "truongphong") {
+    notify(item.created_by, user.id, "content",
+      `Đề xuất giao bài bị từ chối: ${item.title}`, reason, `/noi-dung/${id}`, "content", id);
+  } else if (to === "duyet") {
     notifyRole("truongphong", user.id, "content", `Bài chờ duyệt: ${item.title}`, "", `/noi-dung/${id}`, "content", id);
   } else if (to === "dang") {
     notify(item.owner_id, user.id, "content", `Bài đã đăng: ${item.title}`, "", `/noi-dung/${id}`, "content", id);
@@ -747,7 +835,7 @@ export async function nhanBanBai(fd: FormData) {
     `INSERT INTO content_items (id, project_id, title, kind_code, channel_code, publish_date, owner_role, owner_id, status, brief, body, moodboard_id, created_by, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, src.project_id, `${src.title} (bản sao)`, src.kind_code, src.channel_code,
-    str(fd, "ngayDangMoi") || addDays(todayIso(), 7), src.owner_role, src.owner_id,
+    str(fd, "ngayDangMoi") || addDays(todayIso(), 7), user.role, user.id,
     "y", src.brief, src.body, src.moodboard_id, user.id, ts, ts,
   );
   for (const item of catalog("policy_check")) {
@@ -768,18 +856,27 @@ export async function taoYeuCauTuBai(fd: FormData) {
   if (!item) fail(back, "Không tìm thấy bài đăng.");
   const taskId = newId();
   const due = item.publish_date ? addDays(item.publish_date, -3) : addDays(todayIso(), 3);
+  const direct = user.role === "truongphong" || user.role === "tonghop";
   run(
     `INSERT INTO tasks (id, project_id, title, type_code, note, assignee_role, status, priority, due_date, moodboard_id, created_by, created_at, updated_at)
-     VALUES (?,?,?,?,?,?,'moi',2,?,?,?,?,?)`,
+     VALUES (?,?,?,?,?,?,?,2,?,?,?,?,?)`,
     taskId, item.project_id,
     `${role === "thietke" ? "Thiết kế" : "Dựng phim"} cho bài: ${item.title}`,
-    role === "thietke" ? "thietke" : "video", item.brief, role, due,
+    role === "thietke" ? "thietke" : "video", item.brief, role,
+    direct ? "moi" : "de_xuat", due,
     item.moodboard_id, user.id, nowIso(), nowIso(),
   );
   run("UPDATE content_items SET task_id = ? WHERE id = ?", taskId, str(fd, "baiId"));
-  notifyRole(role, user.id, "task",
-    `Có việc mới cho ${ROLE_LABELS[role]}: ${item.title}`, "", `/viec/${taskId}`, "task", taskId);
-  done(back, `Đã tạo yêu cầu ${ROLE_LABELS[role]} cho bài này, hạn trước ngày đăng 3 ngày.`);
+  if (direct) {
+    notifyRole(role, user.id, "task",
+      `Có việc mới cho ${ROLE_LABELS[role]}: ${item.title}`, "", `/viec/${taskId}`, "task", taskId);
+    done(back, `Đã tạo yêu cầu ${ROLE_LABELS[role]} cho bài này, hạn trước ngày đăng 3 ngày.`);
+  }
+  notifyRole("truongphong", user.id, "task",
+    `Đề xuất giao việc chờ duyệt: ${item.title}`,
+    `${user.full_name} đề xuất giao cho ${ROLE_LABELS[role]}.`,
+    `/viec/${taskId}`, "task", taskId);
+  done(back, `Đã gửi đề xuất yêu cầu ${ROLE_LABELS[role]}. Trưởng phòng duyệt giao thì việc mới có hiệu lực.`);
 }
 
 // ---------- Chiến dịch và số liệu theo ngày ----------
@@ -1155,8 +1252,11 @@ export async function suaToTrinh(fd: FormData) {
   if (user.role !== "truongphong" && item.author_id !== user.id) {
     fail(back, "Chỉ người soạn hoặc trưởng phòng mới sửa được tờ trình này.");
   }
+  if (item.status === "da_duyet" || item.status === "da_trinh") {
+    fail(back, "Tờ trình đã trình lên hoặc đã duyệt là văn bản chốt, không sửa được. Muốn đổi hãy soạn tờ trình mới.");
+  }
   if (user.role !== "truongphong" && item.status !== "soan" && item.status !== "khong_duyet") {
-    fail(back, "Tờ trình đang trình duyệt nên không sửa được. Hãy chờ kết quả hoặc nhờ trưởng phòng trả lại.");
+    fail(back, "Tờ trình đang chờ trưởng phòng nên không sửa được. Hãy rút lại để sửa hoặc chờ kết quả.");
   }
   if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   run(
@@ -1186,7 +1286,8 @@ export async function chuyenTrangThaiToTrinh(fd: FormData) {
   if (!item) fail(back, "Không tìm thấy tờ trình.");
   const check = validateProposalTransition(item.status, to, user.role, item.author_id === user.id, note);
   if (!check.ok) fail(back, check.message);
-  if (to === "cho_truong_phong" && (!item.summary || item.amount <= 0)) {
+  if ((to === "cho_truong_phong" || (item.status === "soan" && to === "da_trinh")) &&
+      (!item.summary || item.amount <= 0)) {
     fail(back, "Gửi tờ trình cần có tóm tắt và số tiền đề xuất lớn hơn 0.");
   }
   const ts = nowIso();
@@ -1212,6 +1313,12 @@ export async function chuyenTrangThaiToTrinh(fd: FormData) {
   if (to === "cho_truong_phong") {
     notifyRole("truongphong", user.id, "proposal",
       `Tờ trình chờ: ${item.ref_no}`, item.title, `/to-trinh/${id}`, "proposal", id);
+  } else if (to === "da_trinh" && item.author_id !== user.id) {
+    notify(item.author_id, user.id, "proposal",
+      `Tờ trình ${item.ref_no} đã trình lên cấp trên`, item.title, `/to-trinh/${id}`, "proposal", id);
+  } else if (item.status === "cho_truong_phong" && to === "soan" && user.role === "truongphong") {
+    notify(item.author_id, user.id, "proposal",
+      `Tờ trình ${item.ref_no} được trả lại để soạn tiếp`, item.title, `/to-trinh/${id}`, "proposal", id);
   } else if (to === "da_duyet" || to === "khong_duyet") {
     notify(item.author_id, user.id, "proposal",
       `Tờ trình ${item.ref_no} ${to === "da_duyet" ? "được duyệt" : "không duyệt"}`,

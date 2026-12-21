@@ -37,6 +37,19 @@ export default async function BaoCaoPage({
 }) {
   const user = await requireUser();
   const params = await searchParams;
+  if (user.role !== "truongphong" && user.role !== "tonghop") {
+    return (
+      <Shell user={user} active="/bao-cao">
+        <PageHeader title="Báo cáo kỳ" subtitle="Báo cáo ngân sách toàn phòng do trưởng phòng và vị trí tổng hợp xem." />
+        <section className="card">
+          <p style={{ margin: 0 }}>
+            Vị trí của bạn xem tiến độ việc và bài của mình ở trang Tổng quan.
+            Cần số liệu báo cáo, hãy liên hệ trưởng phòng hoặc vị trí tổng hợp.
+          </p>
+        </section>
+      </Shell>
+    );
+  }
   const today = todayIso();
   const realDate = (v: string) => {
     const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
