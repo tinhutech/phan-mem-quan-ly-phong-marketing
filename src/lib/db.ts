@@ -356,7 +356,7 @@ export function campaignTotals(campaignId: string) {
 export const DEMO_PASSWORD = "Marketing@2026";
 export const DEMO_USERS = [
   { name: "Nguyễn Văn Trưởng", email: "truongphong@phongmarketing.local", role: "truongphong" },
-  { name: "Trần Thu Hằng", email: "digital@phongmarketing.local", role: "digital" },
+  { name: "Tôi", email: "digital@phongmarketing.local", role: "digital" },
   { name: "Lê Minh Anh", email: "noidung@phongmarketing.local", role: "noidung" },
   { name: "Phạm Quốc Bảo", email: "thietke@phongmarketing.local", role: "thietke" },
   { name: "Hoàng Đức Huy", email: "dungphim@phongmarketing.local", role: "dungphim" },
@@ -507,27 +507,32 @@ function seedIfEmpty(d: Database.Database) {
         ).run(newId(), pid, title, type, role, offset, i);
       });
     }
-    // Ba dự án mẫu, tên trung tính, ba giai đoạn khác nhau
+    // Ba dự án của phòng: Picity Sky Park đang mở bán là dự án chính,
+    // Picity Central Park đang chuẩn bị, Picity SkyZen đang bán tiếp.
+    // Số liệu là dữ liệu demo minh họa cho đồ án.
     const projects = [
       {
-        name: "Khu căn hộ An Bình", slug: "khu-can-ho-an-binh",
-        developer: "Chủ đầu tư mẫu A", location: "Quận mẫu, TP. Hồ Chí Minh",
-        phase: "mban", plan: "da_duyet", launch: addDays(today, 21),
-        budgets: { qc: 900_000_000, th: 250_000_000, sx: 180_000_000, sk: 300_000_000, bc: 120_000_000 },
-        kitDone: 7,
+        name: "Picity Sky Park", slug: "picity-sky-park",
+        developer: "PI Group", location: "TP. Hồ Chí Minh",
+        desc: "Dự án căn hộ đang mở bán. Phòng Marketing phụ trách quảng cáo số, nội dung, hình ảnh, sự kiện giới thiệu và báo cáo số liệu theo ngày.",
+        phase: "mban", plan: "da_duyet", launch: addDays(today, 18),
+        budgets: { qc: 1_200_000_000, th: 320_000_000, sx: 240_000_000, sk: 380_000_000, bc: 150_000_000 },
+        kitDone: 8,
       },
       {
-        name: "Khu nhà phố Sông Xanh", slug: "khu-nha-pho-song-xanh",
-        developer: "Chủ đầu tư mẫu B", location: "Thành phố mẫu, Đồng Nai",
-        phase: "chuanbi", plan: "cho_duyet", launch: addDays(today, 75),
-        budgets: { qc: 600_000_000, th: 200_000_000, sx: 150_000_000, sk: 200_000_000, bc: 80_000_000 },
-        kitDone: 3,
+        name: "Picity Central Park", slug: "picity-central-park",
+        developer: "PI Group", location: "TP. Hồ Chí Minh",
+        desc: "Dự án đang chuẩn bị truyền thông: nhận diện, trang web, tham quan 360 độ và kế hoạch mở bán.",
+        phase: "chuanbi", plan: "cho_duyet", launch: addDays(today, 80),
+        budgets: { qc: 800_000_000, th: 350_000_000, sx: 300_000_000, sk: 250_000_000, bc: 120_000_000 },
+        kitDone: 4,
       },
       {
-        name: "Tòa nhà văn phòng Trung Tâm", slug: "toa-nha-van-phong-trung-tam",
-        developer: "Chủ đầu tư mẫu C", location: "Quận mẫu, TP. Hồ Chí Minh",
-        phase: "vanhanh", plan: "da_duyet", launch: addDays(today, -180),
-        budgets: { qc: 300_000_000, th: 100_000_000, sx: 60_000_000, sk: 80_000_000, bc: 50_000_000 },
+        name: "Picity SkyZen", slug: "picity-skyzen",
+        developer: "PI Group", location: "TP. Hồ Chí Minh",
+        desc: "Dự án đang bán tiếp, tập trung quảng cáo tìm khách và nội dung duy trì trên các kênh.",
+        phase: "mban", plan: "da_duyet", launch: addDays(today, -120),
+        budgets: { qc: 500_000_000, th: 120_000_000, sx: 90_000_000, sk: 100_000_000, bc: 60_000_000 },
         kitDone: 10,
       },
     ];
@@ -538,11 +543,8 @@ function seedIfEmpty(d: Database.Database) {
       d.prepare(
         `INSERT INTO projects (id, name, slug, developer, location, description, phase, plan_state, launch_date, created_by, created_at, updated_at)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-      ).run(
-        id, p.name, p.slug, p.developer, p.location,
-        "Dự án mẫu dùng cho dữ liệu minh họa của đồ án.",
-        p.phase, p.plan, p.launch, tp, ts, ts,
-      );
+      ).run(id, p.name, p.slug, p.developer, p.location, p.desc,
+        p.phase, p.plan, p.launch, tp, ts, ts);
       for (const [grp, planned] of Object.entries(p.budgets)) {
         d.prepare("INSERT INTO project_budgets (project_id, grp, planned) VALUES (?,?,?)")
           .run(id, grp, planned);
@@ -555,16 +557,16 @@ function seedIfEmpty(d: Database.Database) {
       });
     }
     const [p1, p2, p3] = projectIds;
-    // Chi phí mẫu (nhóm quảng cáo số lấy từ chiến dịch nên không ghi ở đây)
+    // Chi phí thực tế (nhóm quảng cáo số lấy từ chiến dịch nên không ghi ở đây)
     const expenses: Array<[string, string, number, number, string]> = [
-      [p1, "th", 96_000_000, -20, "Thiết kế và in ấn phẩm giới thiệu đợt mở bán"],
-      [p1, "th", 132_000_000, -9, "Biển hiệu nhà mẫu và khu vực dự án"],
-      [p1, "sx", 74_000_000, -15, "Chụp ảnh và quay phim tiện ích"],
-      [p1, "bc", 45_000_000, -6, "Bài viết giới thiệu trên báo điện tử"],
-      [p2, "th", 58_000_000, -12, "Bộ nhận diện dự án giai đoạn chuẩn bị"],
-      [p2, "sx", 41_000_000, -8, "Ảnh phối cảnh đợt đầu"],
-      [p3, "th", 36_000_000, -25, "Ấn phẩm cho thuê văn phòng"],
-      [p3, "bc", 18_000_000, -11, "Bài viết về tiện ích tòa nhà"],
+      [p1, "th", 128_000_000, -22, "In ấn phẩm và tờ rơi Picity Sky Park đợt mở bán"],
+      [p1, "th", 164_000_000, -10, "Biển hiệu khu vực dự án và nhà mẫu Picity Sky Park"],
+      [p1, "sx", 96_000_000, -16, "Chụp ảnh tiện ích và quay video giới thiệu Picity Sky Park"],
+      [p1, "bc", 58_000_000, -7, "Bài viết giới thiệu Picity Sky Park trên báo điện tử"],
+      [p2, "th", 142_000_000, -14, "Bộ nhận diện Picity Central Park"],
+      [p2, "sx", 118_000_000, -9, "Ảnh phối cảnh và tham quan 360 độ Picity Central Park"],
+      [p3, "th", 44_000_000, -26, "Ấn phẩm bán tiếp Picity SkyZen"],
+      [p3, "bc", 24_000_000, -12, "Bài viết duy trì Picity SkyZen"],
     ];
     for (const [pid, grp, amount, offset, desc] of expenses) {
       d.prepare(
@@ -572,13 +574,14 @@ function seedIfEmpty(d: Database.Database) {
          VALUES (?,?,?,?,?,?,?,?,?)`,
       ).run(newId(), pid, grp, amount, addDays(today, offset), desc, userId.tonghop, ts, ts);
     }
-    // Đối tác
+    // Đối tác của phòng
     const partners: Array<[string, string, string, string]> = [
-      ["Công ty sự kiện mẫu", "nhathau", "Nguyễn Thị Lan", "0900 000 001"],
-      ["Xưởng sản xuất phim mẫu", "sanxuat", "Trần Văn Nam", "0900 000 002"],
-      ["Đơn vị trang web mẫu", "web", "Lê Thu Hà", "0900 000 003"],
-      ["Báo điện tử mẫu", "bao", "Phạm Minh Tuấn", "0900 000 004"],
-      ["Xưởng in mẫu", "in", "Hoàng Văn Đức", "0900 000 005"],
+      ["Đơn vị tổ chức sự kiện", "nhathau", "Nguyễn Thị Lan", "0900 000 001"],
+      ["Đơn vị sản xuất ảnh và phim", "sanxuat", "Trần Văn Nam", "0900 000 002"],
+      ["Đơn vị phát triển trang web", "web", "Lê Thu Hà", "0900 000 003"],
+      ["Báo điện tử", "bao", "Phạm Minh Tuấn", "0900 000 004"],
+      ["Xưởng in ấn phẩm", "in", "Hoàng Văn Đức", "0900 000 005"],
+      ["Đơn vị sa bàn ảo và 360 độ", "sabanao", "Vũ Ngọc Anh", "0900 000 006"],
     ];
     const partnerIds: string[] = [];
     for (const [name, kind, contact, phone] of partners) {
@@ -587,37 +590,38 @@ function seedIfEmpty(d: Database.Database) {
       d.prepare(
         `INSERT INTO partners (id, name, kind_code, contact_name, phone, email, note, created_at, updated_at)
          VALUES (?,?,?,?,?,?,?, ?,?)`,
-      ).run(id, name, kind, contact, phone, "", "Đối tác mẫu cho dữ liệu minh họa.", ts, ts);
+      ).run(id, name, kind, contact, phone, "", "Đối tác trong dữ liệu demo.", ts, ts);
     }
     const pp: Array<[string, number, string, string, number]> = [
-      [p1, 0, "Tổ chức lễ mở bán", "dang", 280_000_000],
-      [p1, 1, "Quay phim giới thiệu", "dang", 95_000_000],
-      [p1, 3, "Bài viết giới thiệu dự án", "dang", 60_000_000],
-      [p2, 2, "Trang web dự án", "cho", 120_000_000],
-      [p2, 4, "In ấn phẩm giới thiệu", "dang", 48_000_000],
+      [p1, 0, "Tổ chức sự kiện giới thiệu Picity Sky Park", "dang", 340_000_000],
+      [p1, 1, "Quay phim và chụp ảnh Picity Sky Park", "dang", 120_000_000],
+      [p1, 3, "Bài viết giới thiệu Picity Sky Park", "dang", 75_000_000],
+      [p1, 4, "In tờ rơi và ấn phẩm Picity Sky Park", "dang", 92_000_000],
+      [p2, 2, "Trang web Picity Central Park", "cho", 160_000_000],
+      [p2, 5, "Tham quan 360 độ Picity Central Park", "dang", 145_000_000],
     ];
     for (const [pid, idx, job, status, quote] of pp) {
       d.prepare(
         "INSERT INTO project_partners (id, project_id, partner_id, job, status, quote_amount) VALUES (?,?,?,?,?,?)",
       ).run(newId(), pid, partnerIds[idx], job, status, quote);
     }
-    // Moodboard mẫu
+    // Moodboard hướng hình ảnh Picity Sky Park
     const boardId = newId();
     d.prepare(
       `INSERT INTO moodboards (id, project_id, title, description, owner_id, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?)`,
-    ).run(boardId, p1, "Hướng hình ảnh mở bán An Bình",
-      "Bảng cảm hứng mẫu: màu, ghi chú và ảnh tham khảo cho đợt mở bán.",
+    ).run(boardId, p1, "Hướng hình ảnh Picity Sky Park",
+      "Màu sắc, ghi chú chụp ảnh và hướng ấn phẩm cho đợt mở bán Picity Sky Park.",
       userId.thietke, ts, ts);
     const boardItems: Array<[string, string, string, string, string]> = [
-      ["color", "#0B6E6E", "", "Màu nhấn chính", "màu,nhận diện"],
-      ["color", "#E1F3F1", "", "Màu nền nhẹ", "màu"],
-      ["color", "#F2C14E", "", "Màu điểm nhấn ấm", "màu"],
-      ["note", "", "Ảnh chụp buổi sáng, nhiều cây xanh, tránh góc chụp quá rộng làm loãng chủ thể.", "Ghi chú chụp ảnh", "ảnh"],
-      ["note", "", "Chữ trên ấn phẩm giữ ngắn, mỗi mặt một thông điệp chính.", "Ghi chú ấn phẩm", "ấn phẩm"],
-      ["image", "", "/mau/mau-1.svg", "Ảnh mẫu minh họa 1", "ảnh mẫu"],
-      ["image", "", "/mau/mau-2.svg", "Ảnh mẫu minh họa 2", "ảnh mẫu"],
-      ["link", "", "https://example.com", "Trang tham khảo mẫu", "tham khảo"],
+      ["color", "#0B5FA5", "", "Màu xanh chính", "màu,nhận diện"],
+      ["color", "#E3F0F8", "", "Màu nền nhẹ", "màu"],
+      ["color", "#35B6A8", "", "Màu nhấn tiện ích", "màu"],
+      ["note", "", "Ảnh tiện ích chụp buổi sáng, ưu tiên hồ bơi, công viên và không gian xanh.", "Ghi chú chụp ảnh", "ảnh"],
+      ["note", "", "Ấn phẩm giữ một thông điệp chính mỗi mặt, chữ lớn dễ đọc từ xa.", "Ghi chú ấn phẩm", "ấn phẩm"],
+      ["image", "", "/mau/mau-1.svg", "Ảnh tham khảo bố cục 1", "ảnh mẫu"],
+      ["image", "", "/mau/mau-2.svg", "Ảnh tham khảo bố cục 2", "ảnh mẫu"],
+      ["link", "", "https://example.com", "Trang tham khảo bố cục", "tham khảo"],
     ];
     boardItems.forEach(([type, color, pathOrText, caption, tags], i) => {
       d.prepare(
@@ -632,23 +636,31 @@ function seedIfEmpty(d: Database.Database) {
         caption, tags, i % 3 === 0 ? "l" : "m", i, userId.thietke, ts,
       );
     });
-    // Công việc mẫu: đủ 4 trạng thái, có quá hạn và chưa có người
+    // Công việc của phòng: đủ trạng thái kể cả đề xuất giao ngang cấp chờ
+    // trưởng phòng duyệt giao, có quá hạn và việc chưa có người nhận.
     const tasks: Array<{
       title: string; project: string | null; type: string; role: string;
-      assignee: string | null; status: string; priority: number; dueOffset: number; note: string;
+      assignee: string | null; status: string; priority: number;
+      dueOffset: number; note: string; creator: string;
     }> = [
-      { title: "Thiết kế tờ rơi mở bán đợt 2", project: p1, type: "thietke", role: "thietke", assignee: userId.thietke, status: "dang", priority: 1, dueOffset: 1, note: "Theo hướng hình ảnh trên bảng cảm hứng." },
-      { title: "Viết bài giới thiệu tiện ích hồ bơi", project: p1, type: "viet", role: "noidung", assignee: userId.noidung, status: "duyet", priority: 2, dueOffset: 0, note: "Đã soát quy định, chờ trưởng phòng duyệt." },
-      { title: "Nhập số liệu quảng cáo hôm qua", project: p1, type: "qc", role: "digital", assignee: userId.digital, status: "moi", priority: 1, dueOffset: -1, note: "Việc quá hạn mẫu để kiểm tra cảnh báo." },
-      { title: "Dựng video ngắn giới thiệu nhà mẫu", project: p1, type: "video", role: "dungphim", assignee: null, status: "moi", priority: 2, dueOffset: 4, note: "Giao cho vị trí dựng phim, chưa có người nhận." },
-      { title: "Rà ngân sách quý và báo cáo chênh lệch", project: p1, type: "baocao", role: "tonghop", assignee: userId.tonghop, status: "dang", priority: 2, dueOffset: 3, note: "" },
-      { title: "Chốt danh sách khách mời lễ mở bán", project: p1, type: "sukien", role: "sukien", assignee: userId.sukien, status: "dang", priority: 1, dueOffset: 2, note: "" },
-      { title: "Kế hoạch truyền thông tổng thể Sông Xanh", project: p2, type: "baocao", role: "tonghop", assignee: userId.tonghop, status: "duyet", priority: 2, dueOffset: -2, note: "Chờ duyệt, đã quá hạn mẫu." },
-      { title: "Trang web dự án Sông Xanh bản đầu", project: p2, type: "web", role: "digital", assignee: null, status: "moi", priority: 3, dueOffset: 10, note: "Chưa có người nhận." },
-      { title: "Ảnh phối cảnh đợt đầu đã bàn giao", project: p2, type: "thietke", role: "thietke", assignee: userId.thietke, status: "xong", priority: 2, dueOffset: -5, note: "" },
-      { title: "Bài viết cho thuê văn phòng Trung Tâm", project: p3, type: "viet", role: "noidung", assignee: userId.noidung, status: "xong", priority: 3, dueOffset: -3, note: "" },
-      { title: "Họp phòng và chốt việc tuần sau", project: null, type: "khac", role: "truongphong", assignee: tp, status: "moi", priority: 2, dueOffset: 5, note: "Việc chung cả phòng." },
-      { title: "Kiểm tra số liệu quảng cáo tuần trước", project: p1, type: "qc", role: "digital", assignee: userId.digital, status: "dang", priority: 2, dueOffset: 0, note: "" },
+      { title: "Nhập số liệu quảng cáo Picity Sky Park hôm qua", project: p1, type: "qc", role: "digital", assignee: userId.digital, status: "moi", priority: 1, dueOffset: -1, note: "Nhập chi phí, hiển thị, nhấp chuột, khách tiềm năng của Facebook và Google.", creator: tp },
+      { title: "Tối ưu nhóm quảng cáo Facebook Picity Sky Park chi phí cao", project: p1, type: "qc", role: "digital", assignee: userId.digital, status: "dang", priority: 1, dueOffset: 0, note: "Tắt nhóm chi phí mỗi khách tiềm năng vượt ngưỡng, dồn ngân sách nhóm hiệu quả.", creator: userId.digital },
+      { title: "Báo cáo số liệu quảng cáo tuần Picity Sky Park", project: p1, type: "baocao", role: "digital", assignee: userId.digital, status: "duyet", priority: 2, dueOffset: 1, note: "Tổng hợp chi phí, khách tiềm năng, lượt tham quan và giao dịch trong tuần.", creator: userId.digital },
+      { title: "Viết bài giới thiệu tiện ích Picity Sky Park", project: p1, type: "viet", role: "noidung", assignee: userId.noidung, status: "de_xuat", priority: 2, dueOffset: 3, note: "Digital đề xuất Content viết bài cho đợt quảng cáo mới, chờ trưởng phòng duyệt giao.", creator: userId.digital },
+      { title: "Thiết kế hình bài tiện ích Picity Sky Park", project: p1, type: "thietke", role: "thietke", assignee: userId.thietke, status: "de_xuat", priority: 2, dueOffset: 4, note: "Content đề xuất Thiết kế làm hình kèm bài, chờ trưởng phòng duyệt giao.", creator: userId.noidung },
+      { title: "Viết kịch bản video tham quan nhà mẫu Picity Sky Park", project: p1, type: "viet", role: "noidung", assignee: userId.noidung, status: "dang", priority: 2, dueOffset: 2, note: "Kịch bản 60 giây, mở đầu bằng tiện ích nổi bật nhất.", creator: tp },
+      { title: "Thiết kế tờ rơi Picity Sky Park đợt mở bán", project: p1, type: "thietke", role: "thietke", assignee: userId.thietke, status: "dang", priority: 1, dueOffset: 1, note: "Theo hướng hình ảnh trên moodboard, mặt trước một thông điệp chính.", creator: tp },
+      { title: "Dựng video ngắn giới thiệu Picity Sky Park", project: p1, type: "video", role: "dungphim", assignee: null, status: "moi", priority: 2, dueOffset: 4, note: "Giao cho vị trí dựng phim, chưa có người nhận. Dùng tư liệu quay tiện ích tuần trước.", creator: tp },
+      { title: "Chốt danh sách khách mời sự kiện Picity Sky Park", project: p1, type: "sukien", role: "sukien", assignee: userId.sukien, status: "dang", priority: 1, dueOffset: 2, note: "Đối chiếu danh sách đăng ký với bộ phận kinh doanh trước khi gửi thư mời.", creator: tp },
+      { title: "Rà ngân sách Picity Sky Park và báo cáo chênh lệch", project: p1, type: "baocao", role: "tonghop", assignee: userId.tonghop, status: "dang", priority: 2, dueOffset: 3, note: "So sánh kế hoạch và thực tế theo 5 nhóm chi, cảnh báo nhóm sắp vượt.", creator: tp },
+      { title: "Kiểm tra trang đăng ký nhận thông tin Picity Sky Park", project: p1, type: "web", role: "digital", assignee: userId.digital, status: "xong", priority: 2, dueOffset: -2, note: "Đã kiểm tra biểu mẫu, thông báo đăng ký thành công và dữ liệu đổ về bảng tổng hợp.", creator: tp },
+      { title: "Kế hoạch truyền thông Picity Central Park", project: p2, type: "baocao", role: "tonghop", assignee: userId.tonghop, status: "duyet", priority: 2, dueOffset: -2, note: "Đã gửi tờ trình, chờ trưởng phòng duyệt nội dung.", creator: userId.tonghop },
+      { title: "Rà nội dung trang web Picity Central Park", project: p2, type: "web", role: "digital", assignee: userId.digital, status: "dang", priority: 2, dueOffset: 6, note: "Kiểm tra thông tin dự án, tiện ích và biểu mẫu đăng ký trên bản dựng thử.", creator: tp },
+      { title: "Ảnh phối cảnh Picity Central Park đợt đầu", project: p2, type: "thietke", role: "thietke", assignee: userId.thietke, status: "xong", priority: 2, dueOffset: -5, note: "Đã bàn giao bộ ảnh phối cảnh đợt đầu.", creator: tp },
+      { title: "Loạt bài duy trì Picity SkyZen trên Facebook", project: p3, type: "viet", role: "noidung", assignee: userId.noidung, status: "moi", priority: 3, dueOffset: 5, note: "Ba bài trong tuần: tiện ích, tiến độ, chính sách bán tiếp đã duyệt.", creator: tp },
+      { title: "Quảng cáo tìm kiếm Picity SkyZen", project: p3, type: "qc", role: "digital", assignee: userId.digital, status: "dang", priority: 2, dueOffset: 1, note: "Theo dõi từ khóa tên dự án và khu vực, giữ chi phí mỗi khách ổn định.", creator: userId.digital },
+      { title: "Chuẩn bị tài liệu cho nhân viên kinh doanh Picity Sky Park", project: p1, type: "khac", role: "tonghop", assignee: null, status: "moi", priority: 2, dueOffset: 7, note: "Bảng giá và chính sách đã duyệt, tờ rơi, ảnh phối cảnh trong bộ công cụ bán hàng.", creator: tp },
+      { title: "Họp phòng và chốt việc tuần sau", project: null, type: "khac", role: "truongphong", assignee: tp, status: "moi", priority: 2, dueOffset: 5, note: "Rà hàng đề xuất giao việc, việc chờ duyệt và số liệu quảng cáo tuần.", creator: tp },
     ];
     const taskIds: string[] = [];
     for (const t of tasks) {
@@ -661,8 +673,8 @@ function seedIfEmpty(d: Database.Database) {
         id, t.project, t.title, t.type, t.note, t.role, t.assignee, t.status,
         t.priority, addDays(today, t.dueOffset),
         t.title.startsWith("Thiết kế tờ rơi") ? boardId : null,
-        tp,
-        t.status !== "moi" ? ts : null,
+        t.creator,
+        t.status !== "moi" && t.status !== "de_xuat" ? ts : null,
         t.status === "duyet" || t.status === "xong" ? ts : null,
         t.status === "xong" ? tp : null,
         t.status === "xong" ? ts : null,
@@ -670,21 +682,25 @@ function seedIfEmpty(d: Database.Database) {
         ts, ts,
       );
     }
-    // Bình luận mẫu
-    d.prepare("INSERT INTO comments (id, entity_type, entity_id, author_id, body, created_at) VALUES (?,?,?,?,?,?)")
-      .run(newId(), "task", taskIds[0], tp, "Ưu tiên mặt trước tờ rơi, thông điệp chính để lớn.", ts);
-    d.prepare("INSERT INTO comments (id, entity_type, entity_id, author_id, body, created_at) VALUES (?,?,?,?,?,?)")
-      .run(newId(), "task", taskIds[0], userId.thietke, "Đã nhận, bản đầu gửi trong hôm nay.", ts);
-    // Bài đăng mẫu
+    // Bình luận trao đổi mẫu
+    const comment = (entityType: string, entityId: string, author: string, body: string) => {
+      d.prepare("INSERT INTO comments (id, entity_type, entity_id, author_id, body, created_at) VALUES (?,?,?,?,?,?)")
+        .run(newId(), entityType, entityId, author, body, ts);
+    };
+    comment("task", taskIds[6], tp, "Ưu tiên mặt trước tờ rơi, thông điệp chính để lớn, giá và chính sách chỉ đưa bản đã duyệt.");
+    comment("task", taskIds[6], userId.thietke, "Đã nhận, bản đầu gửi trong hôm nay để trưởng phòng xem.");
+    comment("task", taskIds[1], userId.digital, "Nhóm quảng cáo tiện ích đang cho chi phí mỗi khách tốt nhất, đề xuất tăng ngân sách nhóm này.");
+    // Bài đăng của phòng
     const contents: Array<{
       title: string; project: string; kind: string; channel: string;
-      offset: number; status: string; checked: number;
+      offset: number; status: string; checked: number; creator: string;
     }> = [
-      { title: "Giới thiệu tiện ích hồ bơi và công viên", project: p1, kind: "baiviet", channel: "facebook", offset: 1, status: "duyet", checked: 5 },
-      { title: "Video ngắn tham quan nhà mẫu", project: p1, kind: "video", channel: "tiktok", offset: 3, status: "lam", checked: 3 },
-      { title: "Ảnh tiến độ xây dựng tháng này", project: p1, kind: "anh", channel: "facebook", offset: -2, status: "dang", checked: 5 },
-      { title: "Ý tưởng loạt bài về khu vực Sông Xanh", project: p2, kind: "baiviet", channel: "facebook", offset: 7, status: "y", checked: 0 },
-      { title: "Thư mời tham dự lễ mở bán", project: p1, kind: "thu", channel: "email", offset: 5, status: "lam", checked: 5 },
+      { title: "Giới thiệu tiện ích Picity Sky Park", project: p1, kind: "baiviet", channel: "facebook", offset: 1, status: "duyet", checked: 5, creator: userId.noidung },
+      { title: "Video ngắn tham quan nhà mẫu Picity Sky Park", project: p1, kind: "video", channel: "tiktok", offset: 3, status: "lam", checked: 3, creator: userId.noidung },
+      { title: "Ảnh tiến độ Picity Sky Park tháng này", project: p1, kind: "anh", channel: "facebook", offset: -2, status: "dang", checked: 5, creator: userId.noidung },
+      { title: "Bài chính sách bán hàng Picity Sky Park", project: p1, kind: "baiviet", channel: "zalo", offset: 4, status: "de_xuat", checked: 0, creator: userId.digital },
+      { title: "Thư mời sự kiện giới thiệu Picity Sky Park", project: p1, kind: "thu", channel: "email", offset: 5, status: "lam", checked: 5, creator: userId.sukien },
+      { title: "Ý tưởng loạt bài giới thiệu Picity Central Park", project: p2, kind: "baiviet", channel: "facebook", offset: 9, status: "y", checked: 0, creator: userId.noidung },
     ];
     for (const c of contents) {
       const id = newId();
@@ -696,11 +712,11 @@ function seedIfEmpty(d: Database.Database) {
         id, c.project, c.title, c.kind, c.channel, addDays(today, c.offset),
         "noidung", userId.noidung, c.status, policy,
         policy ? userId.noidung : null, policy ? ts : null,
-        "Yêu cầu công việc mẫu cho bài đăng minh họa.",
-        "Nội dung bài mẫu. Phần này do người làm bài soạn trước khi gửi duyệt.",
+        "Yêu cầu: đúng thông tin đã duyệt, không nêu giá hay chính sách chưa được duyệt.",
+        "Nội dung bài đang soạn. Người làm bài hoàn thiện rồi soát đủ quy định trước khi gửi duyệt.",
         c.status === "dang" ? tp : null,
         c.status === "dang" ? ts : null,
-        userId.noidung, ts, ts,
+        c.creator, ts, ts,
       );
       CATALOG.policy_check.forEach(([code], i) => {
         d.prepare(
@@ -708,15 +724,19 @@ function seedIfEmpty(d: Database.Database) {
         ).run(id, code, i < c.checked ? 1 : 0, i < c.checked ? userId.noidung : null, i < c.checked ? ts : null);
       });
     }
-    // Chiến dịch mẫu với 14 ngày số liệu
+    // Chiến dịch quảng cáo do Digital phụ trách, 14 ngày số liệu mỗi chiến dịch
     const campaigns = [
       {
-        name: "Quảng cáo mở bán An Bình trên Facebook", project: p1, channel: "facebook",
-        budget: 450_000_000, status: "chay", baseSpend: 8_500_000, baseLeads: 42,
+        name: "Facebook tìm khách Picity Sky Park", project: p1, channel: "facebook",
+        budget: 650_000_000, status: "chay", baseSpend: 11_500_000, baseLeads: 58,
       },
       {
-        name: "Quảng cáo tìm kiếm Google cho An Bình", project: p1, channel: "google",
-        budget: 250_000_000, status: "chay", baseSpend: 5_200_000, baseLeads: 26,
+        name: "Google tìm kiếm Picity Sky Park", project: p1, channel: "google",
+        budget: 380_000_000, status: "chay", baseSpend: 7_200_000, baseLeads: 34,
+      },
+      {
+        name: "Facebook bán tiếp Picity SkyZen", project: p3, channel: "facebook",
+        budget: 300_000_000, status: "chay", baseSpend: 4_600_000, baseLeads: 22,
       },
     ];
     for (const c of campaigns) {
@@ -726,11 +746,11 @@ function seedIfEmpty(d: Database.Database) {
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
       ).run(id, c.project, c.name, c.channel, c.status, c.budget,
         addDays(today, -20), addDays(today, 25), userId.digital,
-        "Chiến dịch mẫu, số liệu minh họa.", ts, ts);
+        "Chiến dịch trong dữ liệu demo, số liệu minh họa theo ngày.", ts, ts);
       // Số liệu xác định theo công thức cố định để kiểm tra lại được, không ngẫu nhiên.
       for (let i = 13; i >= 0; i--) {
         const dayIndex = 13 - i;
-        const spend = c.baseSpend + ((dayIndex * 37) % 9) * 420_000;
+        const spend = c.baseSpend + ((dayIndex * 37) % 9) * 520_000;
         const impressions = Math.round(spend / 145);
         const clicks = Math.round(impressions * 0.018) + (dayIndex % 5) * 7;
         const leads = c.baseLeads + ((dayIndex * 13) % 11) - 3;
@@ -743,20 +763,20 @@ function seedIfEmpty(d: Database.Database) {
           leads, Math.min(visits, leads), Math.min(deals, visits), userId.digital);
       }
     }
-    // Sự kiện mẫu + danh sách chuẩn bị + chi phí sự kiện
+    // Sự kiện giới thiệu Picity Sky Park
     const eventId = newId();
     d.prepare(
       `INSERT INTO events (id, project_id, name, event_date, start_time, place, guests_expected, budget, status, owner_id, note, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    ).run(eventId, p1, "Lễ mở bán Khu căn hộ An Bình", addDays(today, 14),
-      "08:30", "Nhà mẫu dự án mẫu", 300, 300_000_000, "chuanbi",
-      userId.sukien, "Sự kiện mẫu cho dữ liệu minh họa.", ts, ts);
+    ).run(eventId, p1, "Sự kiện giới thiệu Picity Sky Park", addDays(today, 14),
+      "08:30", "Nhà mẫu Picity Sky Park", 350, 380_000_000, "chuanbi",
+      userId.sukien, "Sự kiện giới thiệu dự án và chính sách bán hàng đã duyệt.", ts, ts);
     const checklist: Array<[string, string, number, number]> = [
       ["Chốt chương trình và địa điểm", "sukien", -7, 1],
       ["Chốt đối tác tổ chức", "sukien", -5, 1],
       ["Thiết kế nhận diện sự kiện", "thietke", 3, 0],
       ["Kịch bản chương trình", "noidung", 5, 0],
-      ["Gửi lời mời khách", "sukien", 7, 0],
+      ["Gửi thư mời khách", "sukien", 7, 0],
       ["Tổng duyệt trước sự kiện", "sukien", 12, 0],
     ];
     checklist.forEach(([label, role, offset, done], i) => {
@@ -769,30 +789,39 @@ function seedIfEmpty(d: Database.Database) {
     d.prepare(
       `INSERT INTO expenses (id, project_id, grp, amount, spent_on, description, partner_id, event_id, created_by, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-    ).run(newId(), p1, "sk", 85_000_000, addDays(today, -4),
-      "Đặt cọc tổ chức lễ mở bán", partnerIds[0], eventId, userId.sukien, ts, ts);
+    ).run(newId(), p1, "sk", 110_000_000, addDays(today, -4),
+      "Đặt cọc tổ chức sự kiện giới thiệu Picity Sky Park", partnerIds[0], eventId, userId.sukien, ts, ts);
     d.prepare(
       `INSERT INTO expenses (id, project_id, grp, amount, spent_on, description, partner_id, event_id, created_by, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-    ).run(newId(), p1, "sk", 42_000_000, addDays(today, -2),
-      "Âm thanh, ánh sáng và sân khấu", partnerIds[0], eventId, userId.sukien, ts, ts);
-    // Tờ trình mẫu
+    ).run(newId(), p1, "sk", 56_000_000, addDays(today, -2),
+      "Âm thanh, ánh sáng và sân khấu sự kiện", partnerIds[0], eventId, userId.sukien, ts, ts);
+    // Tờ trình: kế hoạch chờ trưởng phòng, ngân sách sự kiện đang soạn,
+    // tờ trình trưởng phòng soạn đã trình lên cấp trên.
     const year = Number(today.slice(0, 4));
     d.prepare(
       `INSERT INTO proposals (id, project_id, kind_code, ref_no, title, summary, body, amount, status, author_id, submitted_at, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).run(newId(), p2, "kehoach", `TT-${year}-001`,
-      "Kế hoạch truyền thông Khu nhà phố Sông Xanh",
-      "Đề xuất kế hoạch truyền thông giai đoạn chuẩn bị mở bán.",
-      "Nội dung tờ trình mẫu.\n\nMục tiêu, ngân sách và lịch triển khai được trình bày tại đây để cấp trên xem xét.",
-      1_230_000_000, "cho_truong_phong", userId.tonghop, ts, ts, ts);
+      "Kế hoạch truyền thông Picity Central Park",
+      "Đề xuất kế hoạch truyền thông giai đoạn chuẩn bị mở bán Picity Central Park.",
+      "Mục tiêu: xây nhận diện và lượng khách quan tâm trước mở bán.\nNgân sách đề xuất theo 5 nhóm chi, lịch triển khai theo tháng.\nKính trình trưởng phòng xem xét trước khi trình cấp trên.",
+      1_820_000_000, "cho_truong_phong", userId.tonghop, ts, ts, ts);
     d.prepare(
       `INSERT INTO proposals (id, project_id, kind_code, ref_no, title, summary, body, amount, status, author_id, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-    ).run(newId(), p1, "ngansach", `TT-${year}-002`,
-      "Đề xuất bổ sung ngân sách sự kiện mở bán",
-      "Đề xuất bổ sung ngân sách cho lễ mở bán do tăng số khách dự kiến.",
-      "Nội dung tờ trình mẫu đang soạn.", 90_000_000, "soan", userId.sukien, ts, ts);
+    ).run(newId(), p1, "sukien", `TT-${year}-002`,
+      "Đề xuất bổ sung ngân sách sự kiện Picity Sky Park",
+      "Đề xuất bổ sung ngân sách sự kiện do số khách dự kiến tăng.",
+      "Nội dung đang soạn: lý do bổ sung, hạng mục tăng và báo giá đối tác.", 120_000_000, "soan", userId.sukien, ts, ts);
+    d.prepare(
+      `INSERT INTO proposals (id, project_id, kind_code, ref_no, title, summary, body, amount, status, author_id, submitted_at, sent_up_at, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    ).run(newId(), p1, "ngansach", `TT-${year}-003`,
+      "Đề xuất ngân sách quảng cáo đợt mở bán Picity Sky Park",
+      "Đề xuất ngân sách quảng cáo Facebook và Google cho đợt mở bán Picity Sky Park.",
+      "Căn cứ số liệu hai tuần gần nhất: chi phí mỗi khách tiềm năng và tỷ lệ tham quan.\nKính trình cấp trên phê duyệt để triển khai đúng lịch mở bán.",
+      1_030_000_000, "da_trinh", tp, ts, ts, ts, ts);
     // Thông báo và nhật ký mẫu
     const notif = (
       userId_: string, kind: string, title: string, body: string, link: string,
@@ -802,19 +831,21 @@ function seedIfEmpty(d: Database.Database) {
          VALUES (?,?,?,?,?,?,?)`,
       ).run(newId(), userId_, kind, title, body, link, ts);
     };
-    notif(tp, "task", "Việc chờ duyệt: Viết bài giới thiệu tiện ích hồ bơi", "", "/viec");
-    notif(tp, "content", "Bài chờ duyệt: Giới thiệu tiện ích hồ bơi và công viên", "", "/noi-dung");
-    notif(tp, "proposal", `Tờ trình chờ: TT-${year}-001`, "Kế hoạch truyền thông Khu nhà phố Sông Xanh", "/to-trinh");
-    notif(userId.digital, "task", "Bạn có việc mới: Nhập số liệu quảng cáo hôm qua", "", "/viec");
-    notif(userId.dungphim, "task", "Có việc mới cho Dựng phim: Dựng video ngắn giới thiệu nhà mẫu", "", "/viec");
+    notif(tp, "task", "Đề xuất giao việc chờ duyệt: Viết bài giới thiệu tiện ích Picity Sky Park", "Digital đề xuất giao cho Content marketing.", "/viec");
+    notif(tp, "task", "Đề xuất giao việc chờ duyệt: Thiết kế hình bài tiện ích Picity Sky Park", "Content đề xuất giao cho Thiết kế.", "/viec");
+    notif(tp, "content", "Bài chờ duyệt: Giới thiệu tiện ích Picity Sky Park", "", "/noi-dung");
+    notif(tp, "proposal", `Tờ trình chờ: TT-${year}-001`, "Kế hoạch truyền thông Picity Central Park", "/to-trinh");
+    notif(userId.digital, "task", "Bạn có việc mới: Nhập số liệu quảng cáo Picity Sky Park hôm qua", "", "/viec");
+    notif(userId.dungphim, "task", "Có việc mới cho Dựng phim: Dựng video ngắn giới thiệu Picity Sky Park", "", "/viec");
     const log = (actor: string, type: string, summary: string, project: string | null) => {
       d.prepare(
         `INSERT INTO activity_log (id, actor_id, entity_type, entity_id, project_id, action, summary, created_at)
          VALUES (?,?,?,?,?,?,?,?)`,
       ).run(newId(), actor, type, "", project, "seed", summary, ts);
     };
-    log(tp, "project", "Tạo dữ liệu mẫu: 3 dự án, 12 công việc, 2 chiến dịch.", p1);
-    log(userId.noidung, "content", "Gửi duyệt bài: Giới thiệu tiện ích hồ bơi và công viên", p1);
+    log(tp, "project", "Tạo dữ liệu demo: Picity Sky Park, Picity Central Park, Picity SkyZen.", p1);
+    log(userId.digital, "task", "Đề xuất giao việc cho Content: Viết bài giới thiệu tiện ích Picity Sky Park", p1);
+    log(userId.noidung, "content", "Gửi duyệt bài: Giới thiệu tiện ích Picity Sky Park", p1);
     log(userId.tonghop, "proposal", `Gửi tờ trình TT-${year}-001 lên trưởng phòng`, p2);
   });
   tx();

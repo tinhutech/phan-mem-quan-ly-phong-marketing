@@ -31,7 +31,12 @@ cho cả bảy tài khoản là `Marketing@2026`.
 | Marketing tổng hợp | tonghop@phongmarketing.local | Marketing@2026 |
 | Tổ chức sự kiện | sukien@phongmarketing.local | Marketing@2026 |
 
-Tài khoản trưởng phòng xem và duyệt được toàn bộ, phù hợp để demo nhanh. Đăng
+Dữ liệu demo dựng theo phòng Marketing thật: dự án chính Picity Sky Park
+đang mở bán, Picity Central Park đang chuẩn bị và Picity SkyZen đang bán
+tiếp, với công việc, bài đăng, chiến dịch, sự kiện và tờ trình của đủ bảy vị
+trí. Tài khoản Digital marketing mang tên "Tôi" để người demo thấy ngay việc
+của mình. Tài khoản trưởng phòng xem và duyệt được toàn bộ, phù hợp để demo
+nhanh. Đăng
 nhập bằng các vai trò còn lại để thấy phân quyền khác nhau. Đây là tài khoản
 mẫu cho mục đích học tập, chỉ dùng trên máy cá nhân, không dùng mật khẩu này
 cho bất kỳ hệ thống thật nào.
