@@ -12,8 +12,10 @@ cáo kỳ cần tổng hợp nhanh, đúng số. Phần mềm gom các luồng n
 có phân quyền theo vai trò, luồng duyệt rõ ràng, thông báo và nhật ký hoạt động
 để truy vết.
 
-Đây là chương trình phục vụ mục đích học tập. Toàn bộ tên người, tên dự án và số
-liệu trong dữ liệu mẫu đều là dữ liệu minh họa, không phải dữ liệu thật.
+Đây là chương trình phục vụ mục đích học tập. Tên dự án trong dữ liệu demo
+lấy theo dự án thật của phòng để minh họa đúng nghiệp vụ; toàn bộ số liệu,
+ngân sách, đối tác và tên người còn lại đều là dữ liệu minh họa, không phải
+số liệu vận hành thật.
 
 ## Tài khoản demo
 
