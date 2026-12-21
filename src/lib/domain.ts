@@ -144,17 +144,22 @@ export function parseMoneyInput(s: string): number | null {
   if (typeof s !== "string") return null;
   const t = s.trim().toLowerCase().replace(/\s+/g, " ");
   if (!t || t.startsWith("-")) return null;
-  const m = t.match(/^([\d.,]+)\s*(tỷ|ty|triệu|trieu|đồng|dong|đ)?$/);
+  // Nhận cả cách viết tắt quen thuộc: 500k, 5tr, 1,5tr, 350 triệu, 1,5 tỷ.
+  const m = t.match(/^([\d.,]+)\s*(tỷ|ty|triệu|trieu|tr|k|đồng|dong|đ)?$/);
   if (!m) return null;
   const unit = m[2] ?? "";
   let numPart = m[1];
   let value: number;
-  if (unit === "tỷ" || unit === "ty" || unit === "triệu" || unit === "trieu") {
+  const multiplier =
+    unit === "tỷ" || unit === "ty" ? 1_000_000_000 :
+    unit === "triệu" || unit === "trieu" || unit === "tr" ? 1_000_000 :
+    unit === "k" ? 1_000 : 0;
+  if (multiplier > 0) {
     // Dấu phẩy là thập phân, dấu chấm là ngăn nghìn trong phần nguyên.
     const normalized = numPart.replace(/\./g, "").replace(",", ".");
     value = Number(normalized);
     if (!Number.isFinite(value)) return null;
-    value *= unit === "tỷ" || unit === "ty" ? 1_000_000_000 : 1_000_000;
+    value *= multiplier;
   } else {
     numPart = numPart.replace(/[.,]/g, "");
     if (!/^\d+$/.test(numPart)) return null;
@@ -314,7 +319,13 @@ export function parseCampaignCsv(text: string): {
   if (lines.length === 0 || !lines[0].trim()) {
     return { rows, errors: [{ line: 1, message: "Tệp trống hoặc thiếu dòng tiêu đề." }] };
   }
-  const header = lines[0].split(",").map((h) => h.trim().toLowerCase());
+  // Excel tiếng Việt thường xuất CSV ngăn cách bằng dấu chấm phẩy;
+  // tự nhận diện dấu ngăn cách từ dòng tiêu đề.
+  const delimiter =
+    (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0)
+      ? ";"
+      : ",";
+  const header = lines[0].split(delimiter).map((h) => h.trim().toLowerCase());
   const idx: Record<string, number> = {};
   for (const col of CSV_COLUMNS) {
     const i = header.indexOf(col);
@@ -328,7 +339,7 @@ export function parseCampaignCsv(text: string): {
   for (let ln = 2; ln <= lines.length; ln++) {
     const raw = lines[ln - 1];
     if (!raw.trim()) continue;
-    const cells = raw.split(",");
+    const cells = raw.split(delimiter);
     if (cells.length < CSV_COLUMNS.length) {
       errors.push({ line: ln, message: "Dòng thiếu cột so với mẫu." });
       continue;

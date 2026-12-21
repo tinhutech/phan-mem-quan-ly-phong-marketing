@@ -29,6 +29,17 @@ function int(fd: FormData, name: string): number {
 function money(fd: FormData, name: string): number {
   return parseMoneyInput(str(fd, name)) ?? 0;
 }
+// Số tiền người dùng đã nhập mà không đọc được thì báo lỗi rõ ràng,
+// không lặng lẽ lưu thành 0. Ô để trống vẫn tính là 0.
+function moneyChecked(fd: FormData, name: string, back: string, label: string): number {
+  const raw = str(fd, name);
+  if (!raw) return 0;
+  const value = parseMoneyInput(raw);
+  if (value === null) {
+    fail(back, `${label} chưa đọc được từ "${raw}". Hãy nhập như 50000000, 50 triệu, 5tr, 500k hoặc 1,5 tỷ.`);
+  }
+  return value;
+}
 function safeInternalPath(v: string, fallback: string): string {
   // Chỉ nhận đường dẫn nội bộ; "//ten-mien" hay "/\\ten-mien" là chuyển hướng ra ngoài.
   if (!v.startsWith("/") || v.startsWith("//") || v.startsWith("/\\")) return fallback;
@@ -290,7 +301,7 @@ export async function luuNganSach(fd: FormData) {
   const projectId = str(fd, "duAnId");
   if (!exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
   for (const grp of ["qc", "th", "sx", "sk", "bc"]) {
-    const planned = money(fd, `keHoach_${grp}`);
+    const planned = moneyChecked(fd, `keHoach_${grp}`, back, `Ngân sách nhóm ${BUDGET_LABELS[grp] ?? grp}`);
     run(
       `INSERT INTO project_budgets (project_id, grp, planned) VALUES (?,?,?)
        ON CONFLICT(project_id, grp) DO UPDATE SET planned = excluded.planned`,
@@ -313,7 +324,7 @@ export async function themChiPhi(fd: FormData) {
   if (eventId && grp === "sk") guard(user, "chiPhiSuKien", back);
   else guard(user, "nganSach", back);
   if (!BUDGET_LABELS[grp]) fail(back, "Nhóm ngân sách không hợp lệ.");
-  const amount = money(fd, "soTien");
+  const amount = moneyChecked(fd, "soTien", back, "Số tiền chi phí");
   if (amount <= 0) fail(back, "Số tiền chi phí phải lớn hơn 0.");
   const projectId = str(fd, "duAnId");
   if (!exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
@@ -372,6 +383,7 @@ export async function themMucBoCongCu(fd: FormData) {
   guard(user, "boCongCu", back);
   const label = str(fd, "tenMuc");
   if (!label) fail(back, "Hãy nhập tên mục.");
+  if (!exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   const maxSort = one<{ m: number }>(
     "SELECT COALESCE(MAX(sort),0) AS m FROM kit_items WHERE project_id = ?", str(fd, "duAnId"),
   )?.m ?? 0;
@@ -784,7 +796,7 @@ export async function taoChienDich(fd: FormData) {
     `INSERT INTO campaigns (id, project_id, name, channel_code, status, budget, start_date, end_date, owner_id, note, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, projectId, name, str(fd, "kenh") || "facebook", "chay",
-    money(fd, "nganSach"), start, end, str(fd, "nguoiPhuTrach") || user.id,
+    moneyChecked(fd, "nganSach", back, "Ngân sách chiến dịch"), start, end, str(fd, "nguoiPhuTrach") || user.id,
     str(fd, "ghiChu"), nowIso(), nowIso(),
   );
   logActivity(user.id, "campaign", id, projectId, "create_campaign",
@@ -928,7 +940,7 @@ export async function taoSuKien(fd: FormData) {
     `INSERT INTO events (id, project_id, name, event_date, start_time, place, guests_expected, budget, status, owner_id, note, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, str(fd, "duAnId") || null, name, str(fd, "ngay") || addDays(todayIso(), 14),
-    str(fd, "gio"), str(fd, "diaDiem"), int(fd, "khachDuKien"), money(fd, "nganSach"),
+    str(fd, "gio"), str(fd, "diaDiem"), int(fd, "khachDuKien"), moneyChecked(fd, "nganSach", back, "Ngân sách sự kiện"),
     "chuanbi", str(fd, "nguoiPhuTrach") || user.id, str(fd, "ghiChu"), nowIso(), nowIso(),
   );
   if (fd.get("danhSachMau")) {
@@ -954,18 +966,36 @@ export async function doiTrangThaiSuKien(fd: FormData) {
   const id = str(fd, "suKienId");
   const status = str(fd, "trangThaiMoi");
   const reason = str(fd, "lyDo");
-  const event = one<{ name: string; project_id: string | null }>(
-    "SELECT name, project_id FROM events WHERE id = ?", id,
+  const event = one<{ name: string; project_id: string | null; status: string }>(
+    "SELECT name, project_id, status FROM events WHERE id = ?", id,
   );
   if (!event) fail(back, "Không tìm thấy sự kiện.");
   if (!["chuanbi", "dien", "xong", "huy"].includes(status)) fail(back, "Trạng thái sự kiện không hợp lệ.");
+  const allowed: Record<string, string[]> = {
+    chuanbi: ["dien", "xong", "huy"],
+    dien: ["xong", "huy"],
+    xong: [],
+    huy: [],
+  };
+  if (!(allowed[event.status] ?? []).includes(status)) {
+    fail(back, "Bước chuyển trạng thái sự kiện này không hợp lệ.");
+  }
   if (status === "huy" && !reason) fail(back, "Hủy sự kiện bắt buộc nhập lý do.");
-  run(
-    "UPDATE events SET status = ?, cancel_reason = ?, guests_actual = ?, note = ?, updated_at = ? WHERE id = ?",
-    status, status === "huy" ? reason : "",
-    str(fd, "khachThucTe") ? int(fd, "khachThucTe") : null,
-    str(fd, "ghiChuTongKet"), nowIso(), id,
-  );
+  // Chỉ cập nhật khách thực tế và ghi chú khi biểu mẫu có gửi hai trường này,
+  // tránh xóa mất ghi chú đã nhập ở các bước chuyển khác.
+  const sets = ["status = ?", "updated_at = ?"];
+  const params: unknown[] = [status, nowIso()];
+  if (status === "huy") { sets.push("cancel_reason = ?"); params.push(reason); }
+  if (fd.get("khachThucTe") !== null) {
+    sets.push("guests_actual = ?");
+    params.push(str(fd, "khachThucTe") ? int(fd, "khachThucTe") : null);
+  }
+  if (fd.get("ghiChuTongKet") !== null) {
+    sets.push("note = ?");
+    params.push(str(fd, "ghiChuTongKet"));
+  }
+  params.push(id);
+  run(`UPDATE events SET ${sets.join(", ")} WHERE id = ?`, ...params);
   if (status === "huy") {
     run("INSERT INTO comments (id, entity_type, entity_id, author_id, body, created_at) VALUES (?,?,?,?,?,?)",
       newId(), "event", id, user.id, `Lý do hủy: ${reason}`, nowIso());
@@ -982,6 +1012,7 @@ export async function themMucChuanBi(fd: FormData) {
   guard(user, "suKien", back);
   const label = str(fd, "tenMuc");
   if (!label) fail(back, "Hãy nhập tên mục chuẩn bị.");
+  if (!exists("events", str(fd, "suKienId"))) fail(back, "Không tìm thấy sự kiện.");
   const maxSort = one<{ m: number }>(
     "SELECT COALESCE(MAX(sort),0) AS m FROM event_checklist WHERE event_id = ?", str(fd, "suKienId"),
   )?.m ?? 0;
@@ -1057,13 +1088,15 @@ export async function ganDoiTacVaoDuAn(fd: FormData) {
   const projectId = str(fd, "duAnId");
   const partnerId = str(fd, "doiTacId");
   if (!projectId || !partnerId) fail(back, "Hãy chọn dự án và đối tác.");
+  if (!exists("projects", projectId)) fail(back, "Không tìm thấy dự án.");
+  if (!exists("partners", partnerId)) fail(back, "Không tìm thấy đối tác.");
   run(
     `INSERT INTO project_partners (id, project_id, partner_id, job, status, quote_amount)
      VALUES (?,?,?,?,?,?)
      ON CONFLICT(project_id, partner_id, job) DO UPDATE SET status = excluded.status,
        quote_amount = excluded.quote_amount`,
     newId(), projectId, partnerId, str(fd, "congViec"),
-    ["dang", "cho", "xong"].includes(str(fd, "trangThai")) ? str(fd, "trangThai") : "dang", money(fd, "giaBao"),
+    ["dang", "cho", "xong"].includes(str(fd, "trangThai")) ? str(fd, "trangThai") : "dang", moneyChecked(fd, "giaBao", back, "Giá báo"),
   );
   logActivity(user.id, "partner", partnerId, projectId, "assign_partner",
     `${user.full_name} gắn đối tác vào dự án: ${str(fd, "congViec")}.`);
@@ -1099,7 +1132,7 @@ export async function taoToTrinh(fd: FormData) {
     `INSERT INTO proposals (id, project_id, kind_code, ref_no, title, summary, body, amount, status, author_id, created_at, updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     id, str(fd, "duAnId") || null, str(fd, "loai") || "khac", refNo, title,
-    str(fd, "tomTat"), str(fd, "noiDung"), money(fd, "soTien"), "soan",
+    str(fd, "tomTat"), str(fd, "noiDung"), moneyChecked(fd, "soTien", back, "Số tiền đề xuất"), "soan",
     user.id, nowIso(), nowIso(),
   );
   logActivity(user.id, "proposal", id, str(fd, "duAnId") || null, "create_proposal",
@@ -1121,11 +1154,12 @@ export async function suaToTrinh(fd: FormData) {
   if (user.role !== "truongphong" && item.status !== "soan" && item.status !== "khong_duyet") {
     fail(back, "Tờ trình đang trình duyệt nên không sửa được. Hãy chờ kết quả hoặc nhờ trưởng phòng trả lại.");
   }
+  if (str(fd, "duAnId") && !exists("projects", str(fd, "duAnId"))) fail(back, "Không tìm thấy dự án.");
   run(
     `UPDATE proposals SET project_id = ?, kind_code = ?, title = ?, summary = ?, body = ?,
      amount = ?, updated_at = ? WHERE id = ?`,
     str(fd, "duAnId") || null, str(fd, "loai"), str(fd, "tieuDe"),
-    str(fd, "tomTat"), str(fd, "noiDung"), money(fd, "soTien"), nowIso(), id,
+    str(fd, "tomTat"), str(fd, "noiDung"), moneyChecked(fd, "soTien", back, "Số tiền đề xuất"), nowIso(), id,
   );
   logActivity(user.id, "proposal", id, item.project_id, "update_proposal",
     `${user.full_name} sửa tờ trình ${item.ref_no}.`);

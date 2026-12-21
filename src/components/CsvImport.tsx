@@ -31,8 +31,9 @@ export default function CsvImport({
   return (
     <div>
       <p className="small muted">
-        Cột mẫu: ngay,chi_tieu,hien_thi,nhap,khach,den_xem,giao_dich. Ngày dạng
-        yyyy-mm-dd hoặc dd/mm/yyyy, tiền tính bằng đồng. Dòng cùng ngày sẽ ghi đè số liệu cũ.
+        Cột mẫu: ngay,chi_tieu,hien_thi,nhap,khach,den_xem,giao_dich. Ngăn cách
+        bằng dấu phẩy hoặc dấu chấm phẩy đều được. Ngày dạng yyyy-mm-dd hoặc
+        dd/mm/yyyy, tiền tính bằng đồng. Dòng cùng ngày sẽ ghi đè số liệu cũ.
       </p>
       <div className="field">
         <label className="label" htmlFor="tepCsv">Chọn tệp CSV</label>

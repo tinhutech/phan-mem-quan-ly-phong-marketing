@@ -73,6 +73,13 @@ describe("parseMoneyInput", () => {
     expect(parseMoneyInput("350 triệu")).toBe(350000000);
   });
 
+  it("cách viết tắt k / tr quen thuộc", () => {
+    expect(parseMoneyInput("500k")).toBe(500000);
+    expect(parseMoneyInput("5tr")).toBe(5000000);
+    expect(parseMoneyInput("1,5tr")).toBe(1500000);
+    expect(parseMoneyInput("2k")).toBe(2000);
+  });
+
   it("chuỗi rỗng, chữ hoặc số âm -> null", () => {
     expect(parseMoneyInput("")).toBeNull();
     expect(parseMoneyInput("abc")).toBeNull();
@@ -222,6 +229,16 @@ describe("parseCampaignCsv", () => {
         deals: 5,
       },
     ]);
+  });
+
+  it("CSV dấu chấm phẩy kiểu Excel tiếng Việt vẫn đọc được", () => {
+    const { rows, errors } = parseCampaignCsv(
+      "ngay;chi_tieu;hien_thi;nhap;khach;den_xem;giao_dich\n2026-12-01;1.500.000;10000;200;50;20;5",
+    );
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].spend).toBe(1500000);
+    expect(rows[0].leads).toBe(50);
   });
 
   it("ngày dd/mm/yyyy được chuẩn hoá thành yyyy-mm-dd", () => {
