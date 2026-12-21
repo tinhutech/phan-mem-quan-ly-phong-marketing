@@ -208,7 +208,9 @@ src/
     quan-tri/           nguoi-dung, goi-viec, nhat-ky
     api/                tim-kiem, bao-cao/excel, tai-len (ảnh tải lên)
   components/           Thanh bên, ô tìm kiếm Ctrl K, thành phần giao diện chung,
-                        nhập CSV chiến dịch
+                        nhập CSV chiến dịch, ô nhập tiền hiện số đã hiểu,
+                        lớp tương tác PC (giữ vị trí cuộn, khóa bấm đúp,
+                        xác nhận khi xóa)
   lib/
     domain.ts           Hàm thuần: tiền, ngày, chỉ số, CSV, ma trận quyền,
                         luồng trạng thái
@@ -229,23 +231,35 @@ data/                   Cơ sở dữ liệu SQLite và ảnh tải lên (tự t
 
 ## Yêu cầu cài đặt
 
-- **Node.js 20 trở lên** (đã kiểm thử trên Node 24). Tải tại https://nodejs.org
-- **pnpm 10**. Nếu máy chưa có, cài bằng `npm install -g pnpm`, hoặc bật
-  Corepack đi kèm Node: `corepack enable`.
+- Chỉ cần cài **Node.js bản LTS** (20 trở lên, đã kiểm thử trên Node 24).
+  Tải tại https://nodejs.org, cài xong khởi động lại máy một lần cho chắc.
+- Không cần cài thêm gì khác: lệnh `npm` đi kèm Node dùng được ngay. Ai quen
+  pnpm 10 thì dùng pnpm thay npm ở mọi lệnh bên dưới, kết quả như nhau.
 - Hệ điều hành: Windows, macOS hoặc Linux đều chạy được.
-- **Không cần Docker** cho bản minh họa. Docker chỉ cần khi chạy phần Supabase.
+- **Không cần Docker, không cần Supabase** cho bản chạy local. Cơ sở dữ liệu
+  là một tệp SQLite tự tạo trên máy (xem mục hướng dẫn bên dưới). Docker chỉ
+  cần khi chạy phần Supabase cho triển khai thật.
 
 ## Hướng dẫn cài đặt và chạy
 
-### Windows (PowerShell)
+### Windows (cách dễ nhất)
 
-Mở PowerShell tại thư mục chương trình (hoặc mở thư mục rồi chọn
-"Open in Terminal"), sau đó chạy:
+1. Giải nén chương trình vào thư mục ngắn, không dấu, ví dụ
+   `C:\demo\phan-mem-marketing`. Tránh để trong OneDrive.
+2. Mở thư mục đó, bấm vào thanh địa chỉ của cửa sổ thư mục, gõ `cmd` rồi
+   Enter để mở Command Prompt ngay tại thư mục.
+3. Gõ lần lượt ba lệnh sau, mỗi lệnh chờ chạy xong mới gõ lệnh tiếp. Lệnh đầu
+   tải thư viện, cần mạng, khoảng 1 đến 3 phút:
 
-```powershell
-pnpm install
-pnpm dev
+```bat
+npm install
+npm run build
+npm start
 ```
+
+4. Mở trình duyệt vào **http://localhost:3000** và đăng nhập bằng tài khoản
+   demo ở đầu tài liệu. Giữ cửa sổ Command Prompt mở trong lúc dùng; đóng cửa
+   sổ là tắt chương trình, dừng bằng Ctrl C.
 
 ### macOS / Linux
 
@@ -257,23 +271,33 @@ pnpm dev
 ```
 
 Sau khi máy chủ khởi động, mở trình duyệt vào **http://localhost:3000** và đăng
-nhập bằng một tài khoản mẫu ở mục dưới. Lần chạy đầu tiên chương trình tự tạo cơ
-sở dữ liệu và dữ liệu mẫu (dự án mẫu, công việc, bài đăng, chiến dịch với số
-liệu theo ngày, sự kiện, tờ trình, bảng cảm hứng…; ngày tháng tính tương đối
-theo ngày chạy nên luôn có việc quá hạn, sắp đến hạn và sự kiện sắp tới để xem).
+nhập bằng một tài khoản mẫu ở đầu tài liệu. Lần chạy đầu tiên chương trình tự
+tạo cơ sở dữ liệu và dữ liệu mẫu (dự án mẫu, công việc, bài đăng, chiến dịch
+với số liệu theo ngày, sự kiện, tờ trình, bảng cảm hứng…; ngày tháng tính tương
+đối theo ngày chạy nên luôn có việc quá hạn, sắp đến hạn và sự kiện sắp tới để
+xem).
+
+Về cơ sở dữ liệu SQL: bản chạy local dùng **SQLite**, toàn bộ dữ liệu nằm trong
+một tệp `data/phong-marketing.db` tự tạo kèm dữ liệu mẫu ở lần chạy đầu. Không
+phải cài máy chủ SQL, không phải tạo bảng tay, không cần tài khoản hay khóa kết
+nối nào. Muốn dữ liệu sạch lại từ đầu thì dừng chương trình, xóa thư mục `data`
+rồi chạy lại. **Supabase không cần cho bản local**; thư mục `supabase/` chỉ là
+bộ SQL viết sẵn cho đường triển khai thật nhiều người dùng.
 
 Dừng chương trình bằng tổ hợp phím Ctrl C trong cửa sổ dòng lệnh.
 
 ### Chạy bản chính thức
 
-Bản chính thức chạy nhanh hơn bản phát triển, phù hợp khi trình bày:
+Bản chính thức chạy nhanh hơn bản phát triển, phù hợp khi trình bày. Cách
+Windows ở trên đã là bản chính thức (`npm run build` rồi `npm start`). Trên
+macOS/Linux hoặc khi dùng pnpm:
 
-```powershell
+```bash
 pnpm build
 pnpm start
 ```
 
-Rồi mở http://localhost:3000 như trên. Lệnh giống nhau trên Windows, macOS và Linux.
+Rồi mở http://localhost:3000 như trên.
 
 ## Tài khoản demo
 
@@ -286,7 +310,7 @@ Xem bảng bảy tài khoản demo và mật khẩu chung `Marketing@2026` ở m
 |---|---|
 | `pnpm dev` | Chạy bản phát triển ở http://localhost:3000 |
 | `pnpm build` rồi `pnpm start` | Chạy bản chính thức |
-| `pnpm test` | Chạy bộ kiểm thử đơn vị (Vitest, 71 kiểm thử) |
+| `pnpm test` | Chạy bộ kiểm thử đơn vị (Vitest, 73 kiểm thử) |
 | `pnpm lint` | Kiểm tra kiểu TypeScript (`tsc --noEmit`) |
 | `pnpm reset` | Xóa dữ liệu local; lần chạy sau tự tạo lại dữ liệu mẫu |
 | `pnpm screenshots` | Chụp lại ảnh màn hình vào `screenshots/` (chương trình phải đang chạy) |
@@ -294,7 +318,7 @@ Xem bảng bảy tài khoản demo và mật khẩu chung `Marketing@2026` ở m
 
 ## Kiểm thử
 
-- **Kiểm thử đơn vị**: `pnpm test` chạy 71 kiểm thử Vitest cho các hàm thuần
+- **Kiểm thử đơn vị**: `pnpm test` chạy 73 kiểm thử Vitest cho các hàm thuần
   trong `src/lib/domain.ts` (định dạng và đọc tiền, ngày tháng, chỉ số chiến
   dịch, phân tích CSV, ma trận quyền, luồng trạng thái việc/bài/tờ trình).
 - **Kiểm tra kiểu**: `pnpm lint` chạy TypeScript ở chế độ chỉ kiểm tra, không
@@ -331,6 +355,38 @@ Nói thật về trạng thái: phần SQL này **chưa được chạy trên Su
 quá trình làm chương trình** (máy làm việc không có Docker); mã giao diện hiện
 đọc/ghi SQLite. Trước khi triển khai thật cần chạy `supabase db reset`, kiểm tra
 lại RLS và trigger, rồi thay lớp truy cập dữ liệu như đã nêu ở mục kiến trúc.
+
+## Cập nhật 21/12/2026
+
+Rà soát toàn bộ mã nguồn và chạy thực tế như người dùng thật ở cả 7 vai trò,
+sau đó sửa và tối ưu giao diện cho máy tính. Không thay đổi chức năng hay
+nghiệp vụ.
+
+Sửa lỗi nghiệp vụ và độ bền:
+
+- Ô nhập tiền đọc được cách viết tắt `500k`, `5tr`, `1,5 tỷ` bên cạnh
+  `50 triệu` và số thuần; nhập không đọc được thì báo lỗi rõ thay vì lưu 0.
+- Mã dự án, sự kiện, đối tác không tồn tại khi gửi biểu mẫu được báo
+  "không tìm thấy" thay vì lỗi máy chủ.
+- Đổi trạng thái sự kiện giữ nguyên ghi chú và số khách thực tế đã ghi; sự
+  kiện đã xong hoặc đã hủy không chuyển ngược lại được.
+- Nhập CSV số liệu chiến dịch đọc được cả tệp phân cách bằng dấu chấm phẩy
+  (định dạng Excel tiếng Việt) lẫn dấu phẩy.
+
+Tối ưu thao tác trên PC:
+
+- Thao tác nhỏ như tích soát quy định, tích bộ công cụ, lưu ngân sách giữ
+  nguyên vị trí cuộn, không nhảy về đầu trang.
+- Ô nhập tiền hiện ngay số đã hiểu bên dưới ô, rời ô tự ngăn nghìn.
+- Nút gửi chuyển trạng thái "Đang xử lý…" và khóa bấm đúp; xóa việc, xóa chi
+  phí, gỡ đối tác, khóa tài khoản đều hỏi xác nhận trước.
+- Thông báo kết quả dính dưới thanh trên cùng khi cuộn nên luôn nhìn thấy.
+- Menu trái gọn lại: Gói việc mẫu vào nhóm Công việc, bỏ mục Thông báo trùng
+  với chuông trên thanh trên cùng.
+- Mở biểu mẫu tạo mới tự đưa con trỏ vào ô đầu tiên.
+
+Kiểm thử đơn vị 73/73, bản dựng sạch, các điểm trên đã kiểm chứng bằng chạy
+thật trên trình duyệt.
 
 ## Hạn chế đã biết
 
