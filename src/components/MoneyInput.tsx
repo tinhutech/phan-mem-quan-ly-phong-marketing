@@ -18,7 +18,11 @@ export default function MoneyInput({
   placeholder?: string;
   required?: boolean;
 }) {
-  const [value, setValue] = useState(String(defaultValue ?? ""));
+  const [value, setValue] = useState(() => {
+    const raw = String(defaultValue ?? "");
+    // Số có sẵn thì ngăn nghìn ngay từ đầu cho dễ đọc.
+    return /^\d+$/.test(raw.trim()) ? Number(raw.trim()).toLocaleString("vi-VN") : raw;
+  });
   const parsed = value.trim() ? parseMoneyInput(value) : null;
   return (
     <>

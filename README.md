@@ -384,6 +384,9 @@ Tối ưu thao tác trên PC:
 - Menu trái gọn lại: Gói việc mẫu vào nhóm Công việc, bỏ mục Thông báo trùng
   với chuông trên thanh trên cùng.
 - Mở biểu mẫu tạo mới tự đưa con trỏ vào ô đầu tiên.
+- Tinh chỉnh giao diện theo hướng phần mềm nội bộ dùng hằng ngày: nền giấy ấm,
+  phẳng, bỏ hiệu ứng chuyển màu và bóng mềm, bo góc nhỏ lại, nhãn trạng thái
+  vuông vức, tiêu đề mục in hoa nhỏ kèm đường kẻ, bảng bỏ sọc xen kẽ.
 
 Kiểm thử đơn vị 73/73, bản dựng sạch, các điểm trên đã kiểm chứng bằng chạy
 thật trên trình duyệt.
