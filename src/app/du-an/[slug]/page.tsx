@@ -15,6 +15,7 @@ import {
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, ProgressBar, Ve, EmptyState } from "@/components/ui";
 import { sp, userName, type SearchParams } from "@/lib/queries";
+import MoneyInput from "@/components/MoneyInput";
 
 export const dynamic = "force-dynamic";
 
@@ -243,7 +244,7 @@ export default async function ChiTietDuAnPage({
 
       {tab === "ngan-sach" ? (
         <div style={{ display: "grid", gap: 16 }}>
-          <section className="card">
+          <section className="card" id="ngan-sach">
             <h2 className="section-title">Ngân sách theo nhóm</h2>
             <p className="muted small">
               Nhóm quảng cáo số lấy từ số liệu chiến dịch theo ngày. Vàng khi đã chi từ 90%,
@@ -287,15 +288,15 @@ export default async function ChiTietDuAnPage({
             </table>
             {can(user.role, "nganSach") ? (
               <form action={luuNganSach} style={{ marginTop: 20 }}>
-                <Ve path={back} />
+                <Ve path={`${back}#ngan-sach`} />
                 <input type="hidden" name="duAnId" value={project.id} />
                 <h3 className="section-title">Nhập ngân sách kế hoạch (đồng)</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 12 }}>
                   {budget.map((b) => (
                     <div className="field" key={b.grp}>
                       <label className="label" htmlFor={`keHoach_${b.grp}`}>{BUDGET_LABELS[b.grp]}</label>
-                      <input id={`keHoach_${b.grp}`} name={`keHoach_${b.grp}`} className="input"
-                        defaultValue={b.planned} inputMode="numeric" />
+                      <MoneyInput id={`keHoach_${b.grp}`} name={`keHoach_${b.grp}`}
+                        defaultValue={b.planned} />
                     </div>
                   ))}
                 </div>
@@ -318,9 +319,9 @@ export default async function ChiTietDuAnPage({
                 formatMoneyFull(e.amount),
                 can(user.role, "nganSach") ? (
                   <form key="x" action={xoaChiPhi}>
-                    <Ve path={back} />
+                    <Ve path={`${back}#ngan-sach`} />
                     <input type="hidden" name="chiPhiId" value={e.id} />
-                    <button type="submit" className="btn btn-sm btn-danger">Xóa</button>
+                    <button type="submit" className="btn btn-sm btn-danger" data-confirm="Xóa mục này? Hành động không hoàn tác được.">Xóa</button>
                   </form>
                 ) : "",
               ])}
@@ -328,7 +329,7 @@ export default async function ChiTietDuAnPage({
             />
             {can(user.role, "nganSach") || can(user.role, "chiPhiSuKien") ? (
               <form action={themChiPhi} style={{ marginTop: 20 }}>
-                <Ve path={back} />
+                <Ve path={`${back}#ngan-sach`} />
                 <input type="hidden" name="duAnId" value={project.id} />
                 <h3 className="section-title">Thêm chi phí</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 12 }}>
@@ -342,7 +343,7 @@ export default async function ChiTietDuAnPage({
                   </div>
                   <div className="field">
                     <label className="label" htmlFor="soTien">Số tiền (đồng)</label>
-                    <input id="soTien" name="soTien" className="input" required inputMode="numeric" placeholder="Ví dụ: 50000000 hoặc 50 triệu" />
+                    <MoneyInput id="soTien" name="soTien" required placeholder="Ví dụ: 50000000 hoặc 50 triệu" />
                   </div>
                   <div className="field">
                     <label className="label" htmlFor="ngayChi">Ngày chi</label>
@@ -368,7 +369,7 @@ export default async function ChiTietDuAnPage({
         </div>
       ) : null}
 
-      {tab === "bo-cong-cu" ? <KitTab projectId={project.id} back={back} canEdit={can(user.role, "boCongCu")} /> : null}
+      {tab === "bo-cong-cu" ? <KitTab projectId={project.id} back={`${back}#bo-cong-cu`} canEdit={can(user.role, "boCongCu")} /> : null}
 
       {tab === "to-trinh" ? (
         <section className="card">
@@ -428,7 +429,7 @@ export default async function ChiTietDuAnPage({
                 <form key="x" action={xoaGanDoiTac}>
                   <Ve path={back} />
                   <input type="hidden" name="ganId" value={r.id} />
-                  <button type="submit" className="btn btn-sm btn-danger">Gỡ</button>
+                  <button type="submit" className="btn btn-sm btn-danger" data-confirm="Gỡ đối tác khỏi dự án này?">Gỡ</button>
                 </form>
               ) : "",
             ])}
@@ -461,7 +462,7 @@ export default async function ChiTietDuAnPage({
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="giaBao">Giá báo (đồng)</label>
-                  <input id="giaBao" name="giaBao" className="input" inputMode="numeric" placeholder="Ví dụ: 100 triệu" />
+                  <MoneyInput id="giaBao" name="giaBao" placeholder="Ví dụ: 100 triệu" />
                 </div>
               </div>
               <button type="submit" className="btn btn-primary">Gắn đối tác</button>
@@ -504,7 +505,7 @@ function KitTab({ projectId, back, canEdit }: { projectId: string; back: string;
   );
   const doneCount = items.filter((i) => i.done).length;
   return (
-    <section className="card">
+    <section className="card" id="bo-cong-cu">
       <h2 className="section-title">Bộ công cụ bán hàng</h2>
       <p className="muted">
         Đã xong {doneCount} trên {items.length} mục.
@@ -534,7 +535,7 @@ function KitTab({ projectId, back, canEdit }: { projectId: string; back: string;
                     <form action={xoaMucBoCongCu}>
                       <Ve path={back} />
                       <input type="hidden" name="mucId" value={item.id} />
-                      <button type="submit" className="btn btn-sm btn-danger">Xóa</button>
+                      <button type="submit" className="btn btn-sm btn-danger" data-confirm="Xóa mục này? Hành động không hoàn tác được.">Xóa</button>
                     </form>
                   </div>
                 ) : null}

@@ -9,6 +9,7 @@ import { taoChienDich } from "@/lib/actions";
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, Ve, EmptyState, ProgressBar } from "@/components/ui";
 import { sp, activeUsers, projectOptions, projectName, type SearchParams } from "@/lib/queries";
+import MoneyInput from "@/components/MoneyInput";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export default async function ChienDichPage({
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="nganSach">Ngân sách (đồng)</label>
-                  <input id="nganSach" name="nganSach" className="input" inputMode="numeric" placeholder="Ví dụ: 450 triệu" />
+                  <MoneyInput id="nganSach" name="nganSach" placeholder="Ví dụ: 450 triệu" />
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="nguoiPhuTrach">Người phụ trách</label>

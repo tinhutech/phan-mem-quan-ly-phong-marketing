@@ -6,6 +6,7 @@ import { taoToTrinh } from "@/lib/actions";
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, Ve, EmptyState } from "@/components/ui";
 import { sp, projectOptions, projectName, userName, type SearchParams } from "@/lib/queries";
+import MoneyInput from "@/components/MoneyInput";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,7 @@ export default async function ToTrinhPage({
             </div>
             <div className="field">
               <label className="label" htmlFor="soTien">Số tiền đề xuất (đồng)</label>
-              <input id="soTien" name="soTien" className="input" inputMode="numeric" placeholder="Ví dụ: 90 triệu" />
+              <MoneyInput id="soTien" name="soTien" placeholder="Ví dụ: 90 triệu" />
             </div>
             <div className="field">
               <label className="label" htmlFor="tomTat">Tóm tắt</label>

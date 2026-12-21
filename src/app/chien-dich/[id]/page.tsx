@@ -125,7 +125,7 @@ export default async function ChiTietChienDichPage({
         </section>
       </div>
 
-      <section className="card" style={{ marginBottom: 16, overflowX: "auto" }}>
+      <section className="card" id="so-lieu-ngay" style={{ marginBottom: 16, overflowX: "auto" }}>
         <h2 className="section-title">Số liệu theo ngày ({daily.length} ngày đã nhập)</h2>
         <p className="small muted">
           Lưới nhập nhanh: sửa số ngay trên dòng rồi bấm Lưu dòng. Máy chủ kiểm tra ngày không ở
@@ -148,7 +148,7 @@ export default async function ChiTietChienDichPage({
                   <>
                     <td className="num" colSpan={6} style={{ padding: 6 }}>
                       <form action={luuSoLieuNgay} style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
-                        <Ve path={back} />
+                        <Ve path={`${back}#so-lieu-ngay`} />
                         <input type="hidden" name="chienDichId" value={id} />
                         <input type="hidden" name="ngay" value={d.day} />
                         <NumInput name="chiTieu" value={d.spend} label={`Chi tiêu ngày ${formatDate(d.day)}`} wide />
@@ -162,10 +162,10 @@ export default async function ChiTietChienDichPage({
                     </td>
                     <td>
                       <form action={xoaSoLieuNgay}>
-                        <Ve path={back} />
+                        <Ve path={`${back}#so-lieu-ngay`} />
                         <input type="hidden" name="chienDichId" value={id} />
                         <input type="hidden" name="ngay" value={d.day} />
-                        <button type="submit" className="btn btn-sm btn-danger">Xóa</button>
+                        <button type="submit" className="btn btn-sm btn-danger" data-confirm="Xóa dòng số liệu của ngày này?">Xóa</button>
                       </form>
                     </td>
                   </>
@@ -197,7 +197,7 @@ export default async function ChiTietChienDichPage({
 
         {canEnter ? (
           <form action={luuSoLieuNgay} style={{ marginTop: 20 }}>
-            <Ve path={back} />
+            <Ve path={`${back}#so-lieu-ngay`} />
             <input type="hidden" name="chienDichId" value={id} />
             <h3 className="section-title">Thêm số liệu một ngày</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(130px, 100%), 1fr))", gap: 12 }}>
@@ -223,9 +223,9 @@ export default async function ChiTietChienDichPage({
       </section>
 
       {canEnter ? (
-        <section className="card">
+        <section className="card" id="nhap-csv">
           <h2 className="section-title">Nhập số liệu từ tệp CSV</h2>
-          <CsvImport campaignId={id} back={back} />
+          <CsvImport campaignId={id} back={`${back}#nhap-csv`} />
         </section>
       ) : null}
     </Shell>

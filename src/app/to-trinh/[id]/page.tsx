@@ -7,6 +7,7 @@ import { suaToTrinh, chuyenTrangThaiToTrinh, binhLuan } from "@/lib/actions";
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, Ve } from "@/components/ui";
 import { projectOptions, projectName, userName, type SearchParams } from "@/lib/queries";
+import MoneyInput from "@/components/MoneyInput";
 
 export const dynamic = "force-dynamic";
 
@@ -150,7 +151,7 @@ export default async function ChiTietToTrinhPage({
               </div>
               <div className="field">
                 <label className="label" htmlFor="soTien">Số tiền đề xuất (đồng)</label>
-                <input id="soTien" name="soTien" className="input" inputMode="numeric" defaultValue={item.amount} />
+                <MoneyInput id="soTien" name="soTien" defaultValue={item.amount} />
               </div>
               <div className="field">
                 <label className="label" htmlFor="tomTat">Tóm tắt</label>

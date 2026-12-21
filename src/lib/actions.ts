@@ -67,8 +67,12 @@ function httpsUrlOrEmpty(v: string): string | null {
   return v.startsWith("https://") ? v : null;
 }
 function withMsg(pathname: string, key: "thongbao" | "loi", msg: string): string {
-  const sep = pathname.includes("?") ? "&" : "?";
-  return `${pathname}${sep}${key}=${encodeURIComponent(msg)}`;
+  // Giữ neo #khối ở cuối để trang quay lại đúng vị trí vừa thao tác.
+  const hashAt = pathname.indexOf("#");
+  const base = hashAt >= 0 ? pathname.slice(0, hashAt) : pathname;
+  const hash = hashAt >= 0 ? pathname.slice(hashAt) : "";
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}${key}=${encodeURIComponent(msg)}${hash}`;
 }
 function fail(pathname: string, msg: string): never {
   redirect(withMsg(pathname, "loi", msg));

@@ -13,6 +13,7 @@ import {
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, Ve, ProgressBar } from "@/components/ui";
 import { userName, projectName, type SearchParams } from "@/lib/queries";
+import MoneyInput from "@/components/MoneyInput";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,7 @@ export default async function ChiTietSuKienPage({
       ) : null}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 16 }}>
-        <section className="card">
+        <section className="card" id="chuan-bi">
           <h2 className="section-title">Danh sách chuẩn bị ({doneCount}/{checklist.length})</h2>
           <ProgressBar percent={checklist.length ? (doneCount / checklist.length) * 100 : 0} />
           <table style={{ marginTop: 8 }}>
@@ -91,16 +92,16 @@ export default async function ChiTietSuKienPage({
                     {canEdit ? (
                       <div style={{ display: "flex", gap: 6 }}>
                         <form action={tichMucChuanBi}>
-                          <Ve path={back} />
+                          <Ve path={`${back}#chuan-bi`} />
                           <input type="hidden" name="mucId" value={c.id} />
                           <button type="submit" className="btn btn-sm">
                             {c.done ? "Bỏ đánh dấu" : "Đánh dấu xong"}
                           </button>
                         </form>
                         <form action={xoaMucChuanBi}>
-                          <Ve path={back} />
+                          <Ve path={`${back}#chuan-bi`} />
                           <input type="hidden" name="mucId" value={c.id} />
-                          <button type="submit" className="btn btn-sm btn-danger">Xóa</button>
+                          <button type="submit" className="btn btn-sm btn-danger" data-confirm="Xóa mục chuẩn bị này?">Xóa</button>
                         </form>
                       </div>
                     ) : null}
@@ -111,7 +112,7 @@ export default async function ChiTietSuKienPage({
           </table>
           {canEdit ? (
             <form action={themMucChuanBi} style={{ marginTop: 16 }}>
-              <Ve path={back} />
+              <Ve path={`${back}#chuan-bi`} />
               <input type="hidden" name="suKienId" value={id} />
               <h3 className="section-title">Thêm mục chuẩn bị</h3>
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 12 }}>
@@ -172,7 +173,7 @@ export default async function ChiTietSuKienPage({
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div className="field">
                     <label className="label" htmlFor="soTienSk">Số tiền (đồng)</label>
-                    <input id="soTienSk" name="soTien" className="input" required inputMode="numeric" placeholder="Ví dụ: 40 triệu" />
+                    <MoneyInput id="soTienSk" name="soTien" required placeholder="Ví dụ: 40 triệu" />
                   </div>
                   <div className="field">
                     <label className="label" htmlFor="ngayChiSk">Ngày chi</label>
@@ -234,7 +235,7 @@ export default async function ChiTietSuKienPage({
             </section>
           ) : null}
 
-          <section className="card">
+          <section className="card" id="binh-luan">
             <h2 className="section-title">Bình luận ({comments.length})</h2>
             {comments.map((c) => (
               <article key={c.id} style={{ borderLeft: "3px solid var(--accent-soft)", paddingLeft: 12, marginBottom: 12 }}>
@@ -243,7 +244,7 @@ export default async function ChiTietSuKienPage({
               </article>
             ))}
             <form action={binhLuan}>
-              <Ve path={back} />
+              <Ve path={`${back}#binh-luan`} />
               <input type="hidden" name="loaiDoiTuong" value="event" />
               <input type="hidden" name="doiTuongId" value={id} />
               <div className="field">

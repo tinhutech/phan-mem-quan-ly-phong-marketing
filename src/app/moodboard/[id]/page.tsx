@@ -125,7 +125,7 @@ export default async function ChiTietBangPage({
                   <form action={xoaMucBangCamHung} style={{ marginTop: 10 }}>
                     <Ve path={back} />
                     <input type="hidden" name="mucId" value={item.id} />
-                    <button type="submit" className="btn btn-sm btn-danger">Xóa mục</button>
+                    <button type="submit" className="btn btn-sm btn-danger" data-confirm="Xóa mục này khỏi bảng cảm hứng?">Xóa mục</button>
                   </form>
                 ) : null}
               </div>

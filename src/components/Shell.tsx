@@ -5,6 +5,7 @@ import { ROLE_LABELS } from "@/lib/domain";
 import { dangXuat } from "@/lib/actions";
 import type { CurrentUser } from "@/lib/auth";
 import SearchBox from "./SearchBox";
+import UxEnhancements from "./UxEnhancements";
 
 /* Biểu tượng SVG inline, nét đơn giản, không thêm thư viện. */
 function Icon({ d }: { d: string }) {
@@ -40,13 +41,12 @@ const NAV: Array<{ href: string; label: string; group: string; adminOnly?: boole
   { href: "/noi-dung", label: "Lịch nội dung", group: "Công việc" },
   { href: "/chien-dich", label: "Chiến dịch", group: "Công việc" },
   { href: "/su-kien", label: "Sự kiện", group: "Công việc" },
+  { href: "/quan-tri/goi-viec", label: "Gói việc mẫu", group: "Công việc" },
   { href: "/doi-tac", label: "Đối tác", group: "Hồ sơ" },
   { href: "/to-trinh", label: "Tờ trình", group: "Hồ sơ" },
   { href: "/moodboard", label: "Moodboard", group: "Hồ sơ" },
   { href: "/bao-cao", label: "Báo cáo kỳ", group: "Hồ sơ" },
-  { href: "/thong-bao", label: "Thông báo", group: "Hồ sơ" },
   { href: "/quan-tri/nguoi-dung", label: "Quản lý người dùng", group: "Quản trị", adminOnly: true },
-  { href: "/quan-tri/goi-viec", label: "Gói việc mẫu", group: "Quản trị" },
   { href: "/quan-tri/nhat-ky", label: "Nhật ký hoạt động", group: "Quản trị", adminOnly: true },
 ];
 
@@ -128,6 +128,7 @@ export default function Shell({
           </div>
         </header>
         <main className="page-body print-area">{children}</main>
+        <UxEnhancements />
       </div>
     </div>
   );

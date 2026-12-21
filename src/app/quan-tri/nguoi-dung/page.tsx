@@ -106,7 +106,7 @@ export default async function NguoiDungPage({
                     <form action={khoaMoNguoiDung}>
                       <Ve path={back} />
                       <input type="hidden" name="nguoiDungId" value={u.id} />
-                      <button type="submit" className={u.is_active ? "btn btn-sm btn-danger" : "btn btn-sm"}>
+                      <button data-confirm={u.is_active ? "Khóa tài khoản này? Người dùng sẽ bị đăng xuất ngay." : undefined} type="submit" className={u.is_active ? "btn btn-sm btn-danger" : "btn btn-sm"}>
                         {u.is_active ? "Khóa tài khoản" : "Mở khóa"}
                       </button>
                     </form>

@@ -7,6 +7,7 @@ import { suaDoiTac, ganDoiTacVaoDuAn, xoaGanDoiTac } from "@/lib/actions";
 import Shell from "@/components/Shell";
 import { Flash, PageHeader, Badge, statusTone, Ve } from "@/components/ui";
 import { projectOptions, type SearchParams } from "@/lib/queries";
+import MoneyInput from "@/components/MoneyInput";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,7 @@ export default async function ChiTietDoiTacPage({
                         <form action={xoaGanDoiTac}>
                           <Ve path={back} />
                           <input type="hidden" name="ganId" value={a.id} />
-                          <button type="submit" className="btn btn-sm btn-danger">Gỡ</button>
+                          <button type="submit" className="btn btn-sm btn-danger" data-confirm="Gỡ đối tác khỏi dự án này?">Gỡ</button>
                         </form>
                       ) : null}
                     </td>
@@ -123,7 +124,7 @@ export default async function ChiTietDoiTacPage({
                 </div>
                 <div className="field">
                   <label className="label" htmlFor="giaBaoGan">Giá báo (đồng)</label>
-                  <input id="giaBaoGan" name="giaBao" className="input" inputMode="numeric" placeholder="Ví dụ: 100 triệu" />
+                  <MoneyInput id="giaBaoGan" name="giaBao" placeholder="Ví dụ: 100 triệu" />
                 </div>
               </div>
               <button type="submit" className="btn btn-primary">Gắn vào dự án</button>

@@ -83,7 +83,7 @@ export default async function ChiTietViecPage({
               <form action={xoaViec}>
                 <Ve path="/viec" />
                 <input type="hidden" name="viecId" value={task.id} />
-                <button type="submit" className="btn btn-danger">Xóa việc</button>
+                <button type="submit" className="btn btn-danger" data-confirm="Xóa công việc này cùng toàn bộ bình luận? Hành động không hoàn tác được.">Xóa việc</button>
               </form>
             ) : null}
           </div>
@@ -94,7 +94,7 @@ export default async function ChiTietViecPage({
         </section>
 
         <section className="card">
-          <h2 className="section-title">Bình luận ({comments.length})</h2>
+          <h2 className="section-title" id="binh-luan">Bình luận ({comments.length})</h2>
           {comments.length === 0 ? (
             <p className="muted">Chưa có bình luận nào.</p>
           ) : (
@@ -111,7 +111,7 @@ export default async function ChiTietViecPage({
             </div>
           )}
           <form action={binhLuan}>
-            <Ve path={back} />
+            <Ve path={`${back}#binh-luan`} />
             <input type="hidden" name="loaiDoiTuong" value="task" />
             <input type="hidden" name="doiTuongId" value={task.id} />
             <div className="field">

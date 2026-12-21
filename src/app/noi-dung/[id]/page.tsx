@@ -62,7 +62,7 @@ export default async function ChiTietBaiPage({
       <Flash searchParams={query} />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 16 }}>
-        <section className="card">
+        <section className="card" id="soat-quy-dinh">
           <h2 className="section-title">Danh sách soát quy định ({checkedCount}/5)</h2>
           <ProgressBar percent={(checkedCount / 5) * 100} />
           <p className="small muted">
@@ -83,7 +83,7 @@ export default async function ChiTietBaiPage({
                   <td style={{ width: 130 }}>
                     {canEdit ? (
                       <form action={tichSoatQuyDinh}>
-                        <Ve path={back} />
+                        <Ve path={`${back}#soat-quy-dinh`} />
                         <input type="hidden" name="baiId" value={id} />
                         <input type="hidden" name="maMuc" value={c.code} />
                         <button type="submit" className="btn btn-sm">
@@ -224,7 +224,7 @@ export default async function ChiTietBaiPage({
             </section>
           )}
 
-          <section className="card">
+          <section className="card" id="binh-luan">
             <h2 className="section-title">Bình luận ({comments.length})</h2>
             {comments.map((c) => (
               <article key={c.id} style={{ borderLeft: "3px solid var(--accent-soft)", paddingLeft: 12, marginBottom: 12 }}>
@@ -234,7 +234,7 @@ export default async function ChiTietBaiPage({
               </article>
             ))}
             <form action={binhLuan}>
-              <Ve path={back} />
+              <Ve path={`${back}#binh-luan`} />
               <input type="hidden" name="loaiDoiTuong" value="content" />
               <input type="hidden" name="doiTuongId" value={id} />
               <div className="field">
