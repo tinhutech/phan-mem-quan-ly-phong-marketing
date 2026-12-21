@@ -249,13 +249,21 @@ data/                   Cơ sở dữ liệu SQLite và ảnh tải lên (tự t
 
 ## Hướng dẫn cài đặt và chạy
 
-### Windows (cách dễ nhất)
+### Windows (cách dễ nhất, không cần biết kỹ thuật)
 
 1. Giải nén chương trình vào thư mục ngắn, không dấu, ví dụ
    `C:\demo\phan-mem-marketing`. Tránh để trong OneDrive.
-2. Mở thư mục đó, bấm vào thanh địa chỉ của cửa sổ thư mục, gõ `cmd` rồi
-   Enter để mở Command Prompt ngay tại thư mục.
-3. Gõ lần lượt ba lệnh sau, mỗi lệnh chờ chạy xong mới gõ lệnh tiếp. Lệnh đầu
+2. Nhấp đúp file **`Chay-phan-mem.bat`** trong thư mục chương trình. File tự
+   kiểm tra: máy chưa có Node.js thì tự cài, chưa có thư viện thì tự tải,
+   xong tự mở trình duyệt vào phần mềm. Lần đầu chờ vài phút, các lần sau mở
+   gần như ngay. Giữ cửa sổ đen mở trong lúc dùng, đóng cửa sổ là tắt phần
+   mềm.
+
+Cách thủ công bằng lệnh, nếu muốn tự chạy từng bước:
+
+1. Mở thư mục chương trình, bấm vào thanh địa chỉ của cửa sổ thư mục, gõ
+   `cmd` rồi Enter để mở Command Prompt ngay tại thư mục.
+2. Gõ lần lượt ba lệnh sau, mỗi lệnh chờ chạy xong mới gõ lệnh tiếp. Lệnh đầu
    tải thư viện, cần mạng, khoảng 1 đến 3 phút:
 
 ```bat
@@ -264,7 +272,7 @@ npm run build
 npm start
 ```
 
-4. Mở trình duyệt vào **http://localhost:3000** và đăng nhập bằng tài khoản
+3. Mở trình duyệt vào **http://localhost:3000** và đăng nhập bằng tài khoản
    demo ở đầu tài liệu. Giữ cửa sổ Command Prompt mở trong lúc dùng; đóng cửa
    sổ là tắt chương trình, dừng bằng Ctrl C.
 
